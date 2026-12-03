@@ -44,6 +44,22 @@ label{font-size:14px;font-weight:600;color:var(--muted);display:block;margin:0 0
 .btn-block{width:100%;}
 .icon-btn{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-size:21px;flex:none;color:#fff;transition:background .15s ease,transform .13s ease;}
 .icon-btn:active{background:rgba(255,255,255,.16);transform:scale(.92);}
+.icon-btn svg{pointer-events:none;display:block;}
+.icon-btn.back-circle{background:#2e3238;box-shadow:0 2px 8px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.09);}
+.icon-btn.back-circle:active{background:#3a4046;}
+.home-empty{padding:11vh 20px 0;text-align:center;cursor:pointer;}
+.home-empty .empty-illus{width:170px;max-width:56vw;margin:0 auto 22px;filter:drop-shadow(0 12px 26px rgba(0,0,0,.55));}
+.home-empty .empty-illus svg{width:100%;height:auto;display:block;}
+.home-empty .empty-txt{font-size:16.5px;font-weight:600;letter-spacing:2.4px;color:#e8edf3;}
+table.grid thead th .th-arrow svg{width:11px;height:11px;vertical-align:-1px;}
+.chk-box svg{display:block;}
+.gear-btn svg{width:23px;height:23px;display:block;}
+.name-field .nx svg{display:block;}
+.pager button svg{display:block;}
+table.grid th.addcol svg{width:20px;height:20px;display:block;margin:0 auto;}
+.addrow-plus svg{width:27px;height:27px;display:block;}
+.upload-plus svg{width:22px;height:22px;display:block;color:#4ade80;}
+.create-btn svg{display:block;}
 svg.ic{width:21px;height:21px;flex:none;}
 .hidden{display:none!important;}
 @media (prefers-reduced-motion:reduce){ .btn,.tcard,.tabbar button,.icon-btn,.round-btn,.chip,.seg button,.create-btn,.addrow-plus{transition:none!important;} .btn:active,.tcard:active,.icon-btn:active,.round-btn:active{transform:none;} }
@@ -146,7 +162,8 @@ main.wrap{flex:1;width:100%;max-width:640px;margin:0 auto;padding:0 0 120px;}
 .name-field input{border-radius:12px;min-height:54px;font-size:16.5px;padding-right:48px;background:transparent;}
 .name-field .nx{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;color:var(--muted);font-size:17px;display:flex;align-items:center;justify-content:center;transition:background .15s ease;}
 .name-field .nx:active{background:rgba(255,255,255,.12);}
-.preview-box{border-radius:10px;overflow:hidden;border:1px solid #000;margin-bottom:20px;}
+.preview-box{border-radius:10px;overflow-x:auto;overflow-y:hidden;border:1px solid #000;margin-bottom:20px;scrollbar-width:none;}
+.preview-box::-webkit-scrollbar{display:none;}
 .preview-box table{border-collapse:collapse;width:100%;font-size:14px;}
 .preview-box th{background:#2e3238;color:#fff;text-align:left;padding:9px 11px;font-weight:600;white-space:nowrap;}
 .preview-box td{background:#22252a;color:#e8eaed;padding:9px 11px;border-top:2px solid #101215;white-space:nowrap;}
@@ -162,6 +179,51 @@ main.wrap{flex:1;width:100%;max-width:640px;margin:0 auto;padding:0 0 120px;}
 .create-btn{flex:1;background:linear-gradient(180deg,#cfe4fb,#a9c8f5);color:var(--blue-soft-ink);font-weight:700;font-size:16.5px;border-radius:14px;min-height:56px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 20px rgba(120,170,240,.28),inset 0 1.5px 0 rgba(255,255,255,.65);transition:transform .13s ease;}
 .create-btn:active{transform:scale(.98);}
 .gear-btn{width:54px;height:54px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:#cfd8dc;font-size:21px;display:flex;align-items:center;justify-content:center;flex:none;}
+.create-btn:disabled{background:#23262c;color:#46648c;box-shadow:none;cursor:not-allowed;}
+.create-btn:disabled:active{transform:none;}
+/* ---------- Setup screen: drag / width chip / type icon / add ---------- */
+.chk-row{position:relative;}
+.chk-row.dragging{z-index:6;background:#1b2027;border-radius:12px;box-shadow:0 10px 26px rgba(0,0,0,.55);}
+.chk-grip{flex:none;display:flex;align-items:center;justify-content:center;width:26px;height:44px;color:#69727d;cursor:grab;touch-action:none;border-radius:8px;}
+.chk-grip:active{cursor:grabbing;background:rgba(255,255,255,.06);}
+.chk-grip svg{display:block;}
+.chk-wchip{flex:none;background:#262b33;color:#dbe4ee;font-size:13.5px;font-weight:600;border-radius:8px;padding:8px 11px;min-height:38px;border:1px solid #31363f;transition:background .15s ease;}
+.chk-wchip:active{background:#333a44;}
+.chk-tico{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#a9c8f5;border-radius:10px;transition:background .15s ease;}
+.chk-tico:active{background:rgba(255,255,255,.08);}
+.chk-tico svg{width:25px;height:25px;display:block;}
+.su-aa{font-size:21px;font-weight:700;color:#a9c8f5;letter-spacing:-.5px;line-height:1;}
+.su-add{width:42px;height:42px;border-radius:10px;background:#22262d;color:#cfd8dc;display:flex;align-items:center;justify-content:center;margin:8px 0 4px 2px;border:1px solid #2c313a;transition:background .15s ease,transform .13s ease;}
+.su-add:active{background:#2b3038;transform:scale(.95);}
+/* ---------- Home card tag chip ---------- */
+.tcard .ttag{align-self:flex-start;display:inline-flex;align-items:center;gap:5px;background:rgba(169,200,245,.13);color:#a9c8f5;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:99px;}
+.tcard .ttag svg{width:11px;height:11px;display:block;}
+/* ---------- Anchored card popup menu ---------- */
+.pop-back{position:fixed;inset:0;z-index:78;background:transparent;}
+.pop-menu{position:fixed;z-index:79;background:#1e2229;border:1px solid #2c313a;border-radius:18px;box-shadow:0 18px 44px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.05);padding:8px;animation:popIn .14s ease;}
+@keyframes popIn{from{opacity:0;transform:translateY(-4px) scale(.98);}to{opacity:1;transform:none;}}
+.pop-item{display:flex;align-items:center;gap:15px;width:100%;padding:12px 12px;font-size:15.5px;font-weight:500;color:#eef2f6;text-align:left;border-radius:12px;min-height:52px;transition:background .13s ease;}
+.pop-item:active{background:rgba(255,255,255,.08);}
+.pop-item .pi-ic{flex:none;width:25px;height:25px;color:#c3ccd6;display:flex;align-items:center;justify-content:center;}
+.pop-item .pi-ic svg{width:23px;height:23px;display:block;}
+.pop-item .pi-chev{margin-left:auto;color:#8a939c;display:flex;}
+.pop-item .pi-chev svg{width:20px;height:20px;display:block;}
+/* ---------- Add People screen ---------- */
+.people-wrap{padding:20px 16px 40px;max-width:640px;margin:0 auto;}
+.people-pill{width:100%;min-height:56px;border-radius:99px;border:1.5px solid #3a4048;background:#14171c;color:#fff;font-size:16px;padding:0 22px;}
+.people-pill:focus{border-color:#7fb2f0;outline:none;}
+select.people-pill{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23cfd8dc'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 18px center;background-size:22px;}
+.people-done{width:100%;min-height:54px;border-radius:99px;background:linear-gradient(180deg,#cfe4fb,#a9c8f5);color:#10243e;font-weight:700;font-size:16.5px;margin-top:26px;box-shadow:0 6px 16px rgba(120,170,240,.28);transition:transform .13s ease;}
+.people-done:active{transform:scale(.98);}
+.people-done:disabled{background:#22252b;color:#596068;box-shadow:none;cursor:not-allowed;}
+.people-done:disabled:active{transform:none;}
+.people-desc{color:#c6cdd5;font-size:14.5px;line-height:1.5;margin:12px 4px 0;}
+.member-row{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);}
+.member-av{width:40px;height:40px;border-radius:50%;background:#2b4a73;color:#cfe4fb;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex:none;text-transform:uppercase;}
+.member-row .m-email{flex:1;min-width:0;font-size:15px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.member-row .m-role{font-size:12px;color:#a9c8f5;background:rgba(169,200,245,.13);padding:3px 9px;border-radius:99px;font-weight:600;flex:none;}
+.member-x{width:38px;height:38px;border-radius:50%;color:#ef9a9a;display:flex;align-items:center;justify-content:center;flex:none;}
+.member-x:active{background:rgba(255,255,255,.08);}
 /* ---------- Table view ---------- */
 .grid-wrap{overflow:auto;max-height:calc(100dvh - 60px - 128px);border-top:1px solid #000;background:var(--bg);}
 table.grid{border-collapse:collapse;min-width:100%;font-size:14.5px;}
@@ -398,6 +460,23 @@ var SVG_SEARCH = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" 
 var SVG_SORT = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v13M4 14l3 3 3-3M17 20V7M14 10l3-3 3 3"/></svg>';
 var SVG_DL = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></svg>';
 var SVG_REFRESH = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v4h-4"/></svg>';
+var SVG_BACK = '<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>';
+var SVG_MENU = '<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/></svg>';
+var SVG_MORE = '<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>';
+var SVG_CARET = '<svg viewBox="0 0 24 24" fill="currentColor" style="width:19px;height:19px;display:block;"><path d="M7 10l5 5 5-5z"/></svg>';
+var SVG_CLOSE = '<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>';
+var SVG_CHECK = '<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
+var SVG_CLOSE_SM = '<svg viewBox="0 0 24 24" fill="currentColor" style="width:19px;height:19px;"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>';
+var SVG_CHECK_SM = '<svg viewBox="0 0 24 24" fill="currentColor" style="width:21px;height:21px;"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
+var SVG_PLUS = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>';
+var SVG_PLUS_SM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" style="width:15px;height:15px;display:block;"><path d="M12 5v14M5 12h14"/></svg>';
+var SVG_CHEV_L = '<svg viewBox="0 0 24 24" fill="currentColor" style="width:23px;height:23px;"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>';
+var SVG_CHEV_R = '<svg viewBox="0 0 24 24" fill="currentColor" style="width:23px;height:23px;"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>';
+var SVG_TRI_UP = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 14l5-5 5 5z"/></svg>';
+var SVG_TRI_DN = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>';
+var SVG_CHK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;"><path d="M4.5 12.8l5 5L19.5 6.8"/></svg>';
+var SVG_GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8l1.2 2.7 2.9-.7 1 2.8 2.9.8-.7 2.9 2 2.2-2 2.2.7 2.9-2.9.8-1 2.8-2.9-.7L12 21.2l-1.2-2.7-2.9.7-1-2.8-2.9-.8.7-2.9-2-2.2 2-2.2-.7-2.9 2.9-.8 1-2.8 2.9.7z" stroke-width="1.3"/></svg>';
+var EMPTY_ILLUS = '<svg viewBox="0 0 120 96"><rect x="4" y="4" width="112" height="88" rx="7" fill="#f5f7fa"/><path d="M4 11a7 7 0 0 1 7-7h98a7 7 0 0 1 7 7v13H4z" fill="#5b8fd0"/><rect x="4" y="17" width="112" height="7" fill="#5b8fd0"/><g stroke="#ccd3da" stroke-width="2"><path d="M32 24v68M60 24v68M88 24v68M4 41h112M4 58h112M4 75h112"/></g><rect x="4" y="4" width="112" height="88" rx="7" fill="none" stroke="#8d99a6" stroke-width="2"/></svg>';
 
 var I18N = {
  bn:{login:"লগইন করুন",allTables:"All Tables",searchTables:"টেবিল খুঁজুন…",newTable:"নতুন টেবিল",noTables:"এখনো কোনো টেবিল নেই",noTablesSub:"নিচের পেন্সিল বাটনে চাপ দিয়ে প্রথম টেবিল বানান",rows:"সারি",cols:"কলাম",addRow:"সারি যোগ",addViaForm:"ফর্ম দিয়ে যোগ করুন",addCol:"কলাম যোগ",searchRows:"খুঁজুন…",filter:"Filter",total:"মোট",enteredBy:"এন্ট্রি",save:"সেভ করুন",cancel:"বাতিল",del:"ডিলিট",edit:"এডিট",ok:"OK",settings:"Settings",logout:"Sign Out",profile:"আমার প্রোফাইল",backup:"Backup Tables",company:"কোম্পানির নাম",inactive:"এই অ্যাকাউন্টটি বন্ধ আছে — Owner-এর সাথে যোগাযোগ করুন"},
@@ -428,6 +507,7 @@ function migrateDB(){
  DB.tables.forEach(function(tb){
    if(!tb.folder || DB.folders.indexOf(tb.folder)<0) tb.folder = DB.folders[0];
    if(!Array.isArray(tb.savedFilters)) tb.savedFilters = [];
+   if(!Array.isArray(tb.members)) tb.members = [];
    if(!tb.updatedAt) tb.updatedAt = tb.createdAt || Date.now();
    tb.cols.forEach(function(c){ if(c.type==="formula" && c.formula && c.formula.a!==undefined && !c.formula.tokens){ c.formula = { tokens:[{t:"col",i:c.formula.a},{t:"op",v:c.formula.op},{t:"col",i:c.formula.b}] }; } if(c.width==null) c.width = 1; if(c.visible===undefined) c.visible = true; if(!c.cstyle) c.cstyle = {}; });
  });
@@ -500,8 +580,8 @@ function tplCols(defs){ return defs.map(function(d){ return {id:uid(), name:d[0]
 function TPI(path, color){ return '<svg viewBox="0 0 24 24" fill="none" stroke="'+color+'" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>'; }
 var TEMPLATES = [
  {key:"grid3", en:"3x3 Table", bn:"3x3 Table", cat:"personal", icon:TPI('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10M15 10v10M3 15h18"/>',"#64b5f6"), cols:function(){ return tplCols([["Column 1","text"],["Column 2","text"],["Column 3","text"]]); }, samples:[["","",""],["","",""]]},
- {key:"simplelist", en:"Simple List", bn:"Simple List", cat:"personal", icon:TPI('<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01" stroke-width="2.6"/>',"#4db6ac"), cols:function(){ return tplCols([["Item","text"],["Quantity","number"],["Done","checkbox"]]); }, samples:[["Milk","2",""],["Bread","1",""]]},
- {key:"tasks", en:"Tasks To Do", bn:"Tasks To Do", cat:"personal", icon:TPI('<path d="M4 6h11M4 12h11M4 18h7"/><path d="M17.5 5l2 2 3.5-4M17.5 15l4 4M21.5 15l-4 4" stroke="#66bb6a"/>',"#e0e0e0"), cols:function(){ return tplCols([["Time","time"],["Priority","select",["Priority 1","Priority 2","Priority 3"]],["Due Date","date"],["Task","text"],["Completed","checkbox"],["Notes","text"],["Task Picture","photo"]]); }, samples:[["09:00","Priority 1","2026-03-11"],["010:00","Priority 2","2026-03-12"]]},
+ {key:"simplelist", en:"Simple List", bn:"Simple List", cat:"personal", icon:TPI('<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01" stroke-width="2.6"/>',"#4db6ac"), cols:function(){ return tplCols([["Notes","text"],["Column 2","text"]]); }, samples:[["Notes 1","Column 2 1"],["Notes 2","Column 2 2"]]},
+ {key:"tasks", en:"Tasks To Do", bn:"Tasks To Do", cat:"personal", icon:TPI('<path d="M4 6h11M4 12h11M4 18h7"/><path d="M17.5 5l2 2 3.5-4M17.5 15l4 4M21.5 15l-4 4" stroke="#66bb6a"/>',"#e0e0e0"), cols:function(){ return tplCols([["Time","time"],["Priority","select",["Priority 1","Priority 2","Priority 3"]],["Due Date","date"],["Task","text"],["Completed","checkbox"],["Notes","text"],["Task Picture","photo"],["Column 8","text"],["Column 9","text"],["Column 10","text"]]); }, samples:[["09:00","Priority 1","2026-03-11"],["010:00","Priority 2","2026-03-12"]]},
  {key:"contacts", en:"Contacts", bn:"Contacts", cat:"personal", icon:TPI('<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',"#64b5f6"), cols:function(){ return tplCols([["Name","text"],["Mobile","phone"],["Email","text"],["Address","location"],["Notes","text"]]); }, samples:[["Rahim Uddin","01700000000",""],["Karim Sheikh","01800000000",""]]},
  {key:"passwords", en:"Passwords", bn:"Passwords", cat:"personal", icon:TPI('<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.6"/>',"#81c784"), cols:function(){ return tplCols([["Website / App","text"],["Username","text"],["Password","text"],["Notes","text"]]); }, samples:[["Facebook","","",""],["Gmail","","",""]]},
  {key:"agenda", en:"Agenda", bn:"Agenda", cat:"personal", icon:TPI('<path d="M5 3h13a1 1 0 0 1 1 1v17l-3-2-2.5 2L11 19l-3 2V4a1 1 0 0 1 1-1z"/><path d="M9 8h6M9 12h6"/>',"#4db6ac"), cols:function(){ return tplCols([["Date","date"],["Time","time"],["Event","text"],["Place","location"],["Notes","text"]]); }, samples:[["2026-03-11","10:00","Team Meeting",""]]},
@@ -565,8 +645,9 @@ var PREMIUM_ICONS = {
 };
 var TPL_TILES = { grid3:"linear-gradient(145deg,#37474f,#1c262b)", simplelist:"linear-gradient(145deg,#e0f7fa,#b2ebf2)", tasks:"linear-gradient(145deg,#263238,#141a1d)", contacts:"linear-gradient(145deg,#bbdefb,#90caf9)", passwords:"linear-gradient(145deg,#c8e6c9,#a5d6a7)", agenda:"linear-gradient(145deg,#b2dfdb,#80cbc4)", timetracker:"linear-gradient(145deg,#d1c4e9,#b39ddb)", investments:"linear-gradient(145deg,#263238,#141a1d)", medical:"linear-gradient(145deg,#ffcdd2,#ef9a9a)", grocery:"linear-gradient(145deg,#fce4ec,#f8bbd0)", address:"linear-gradient(145deg,#ffecb3,#ffe082)", fd:"linear-gradient(145deg,#fff8e1,#ffecb3)", restaurant:"linear-gradient(145deg,#bbdefb,#64b5f6)", vaccination:"linear-gradient(145deg,#fce4ec,#f8bbd0)", locker:"linear-gradient(145deg,#eceff1,#b0bec5)", vacation:"linear-gradient(145deg,#b2dfdb,#4db6ac)", documents:"linear-gradient(145deg,#d7ccc8,#a1887f)", carmaint:"linear-gradient(145deg,#fce4ec,#f48fb1)", clothes:"linear-gradient(145deg,#ffe0b2,#ffab91)", photography:"linear-gradient(145deg,#d1c4e9,#9575cd)", books:"linear-gradient(145deg,#ffe0b2,#ffb74d)", carbuy:"linear-gradient(145deg,#b2dfdb,#4db6ac)", invoice:"linear-gradient(145deg,#e3f2fd,#90caf9)", money:"linear-gradient(145deg,#c8e6c9,#81c784)", guest:"linear-gradient(145deg,#bbdefb,#64b5f6)", collection:"linear-gradient(145deg,#c8e6c9,#66bb6a)", expense:"linear-gradient(145deg,#ffe0b2,#ffcc80)", tourlist:"linear-gradient(145deg,#d1c4e9,#7e57c2)", blank:"linear-gradient(145deg,#37474f,#263238)" };
 TEMPLATES.forEach(function(tp){ if(PREMIUM_ICONS[tp.key]) tp.icon = PREMIUM_ICONS[tp.key]; tp.tile = TPL_TILES[tp.key] || "linear-gradient(145deg,#37474f,#263238)"; });
-function makeTable(name, cols, folder){ return { id:uid(), name:name, cols:cols, rows:[], folder:folder || currentFolderForNew(), savedFilters:[], createdBy:(me()||{}).name||"", createdAt:Date.now(), updatedAt:Date.now() }; }
+function makeTable(name, cols, folder){ return { id:uid(), name:name, cols:cols, rows:[], folder:folder || currentFolderForNew(), savedFilters:[], members:[], createdBy:(me()||{}).name||"", createdAt:Date.now(), updatedAt:Date.now() }; }
 function findTable(id){ for(var i=0;i<DB.tables.length;i++) if(DB.tables[i].id===id) return DB.tables[i]; return null; }
+function isQuick(tb){ if(!tb) return false; if(tb.quick===true) return true; if(tb.quick===undefined && tb.name && tb.name.indexOf("Quick Table")===0) return true; return false; }
 function currentFolderForNew(){ return homeFolder!=="ALL" ? homeFolder : DB.folders[0]; }
 var TAG_COLORS = ["#f8bbd0","#ffe0b2","#c8e6c9","#bbdefb","#e1bee7","#b2dfdb","#fff9c4","#d7ccc8"];
 function tagColor(name){ var s=0; for(var i=0;i<name.length;i++) s+=name.charCodeAt(i); return TAG_COLORS[s%TAG_COLORS.length]; }
@@ -760,7 +841,7 @@ function bindWidth(prefix, onChange){
 function addColumnDialog(defaultName, ctxCols, onDone){
  var selType = "text", selWidth = 1;
  var h = '<div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;"><h3 style="margin:0;flex:1;text-align:left;font-size:21px;">Add Column</h3><button class="save-pill" id="acSave">Save</button></div>'
-  + '<div class="name-field" style="margin:4px 0 6px;"><label style="background:#22252b;">Name of the new column</label><input id="acName" value="'+esc(defaultName)+'"><button class="nx" id="acClear" aria-label="Clear name">✕</button></div>'
+  + '<div class="name-field" style="margin:4px 0 6px;"><label style="background:#22252b;">Name of the new column</label><input id="acName" value="'+esc(defaultName)+'"><button class="nx" id="acClear" aria-label="Clear name">'+SVG_CLOSE_SM+'</button></div>'
   + '<div class="secttl2">COLUMN TYPE</div>' + pagerHTML("ac", selType)
   + widthHTML("ac", selWidth)
   + '<button class="btn btn-ghost btn-block" style="margin-top:18px;" onclick="closeDialog()">'+t("cancel")+'</button>';
@@ -804,10 +885,11 @@ function renderEditColumn(){
  if(!editCtx){ view={name:"table"}; renderTable(); return; }
  renderHeader();
  var d = editCtx.draft, tb = editCtx.tb, col = editCtx.col;
- var alignIc = d.align==="center" ? "≣" : d.align==="right" ? "☰" : "☰";
+ var alignLines = d.align==="center" ? '<path d="M4 6h16M7 12h10M4 18h16"/>' : d.align==="right" ? '<path d="M4 6h16M10 12h10M4 18h16"/>' : '<path d="M4 6h16M4 12h10M4 18h16"/>';
+ var alignIc = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:22px;height:22px;">'+alignLines+'</svg>';
  var sampleStyle = (d.bold?"font-weight:700;":"")+(d.italic?"font-style:italic;":"")+(d.align?"text-align:"+d.align+";justify-content:"+(d.align==="center"?"center":d.align==="right"?"flex-end":"flex-start")+";":"")+(d.bg?"background:"+d.bg+";":"")+(d.color?"color:"+d.color+";":"");
  var h = '<div class="ec-wrap">'
-  + '<div class="name-field" style="margin-top:6px;"><label>Column Name</label><input id="ecName" value="'+esc(d.name)+'"><button class="nx" id="ecClear" aria-label="Clear name">✕</button></div>'
+  + '<div class="name-field" style="margin-top:6px;"><label>Column Name</label><input id="ecName" value="'+esc(d.name)+'"><button class="nx" id="ecClear" aria-label="Clear name">'+SVG_CLOSE_SM+'</button></div>'
   + '<div class="secttl2">COLUMN TYPE</div>' + pagerHTML("ec", d.type)
   + (d.type==="formula" ? '<p class="sub" style="margin:8px 0 0;">'+L("ফর্মুলা: ","Formula: ")+esc(formulaText(tb, {formula:d.formula}))+' <button id="ecFxEdit" style="color:#64b5f6;font-weight:700;">'+L("বদলান","Change")+'</button></p>' : '')
   + widthHTML("ec", d.width)
@@ -816,13 +898,13 @@ function renderEditColumn(){
   + '<button id="stBoldT" class="'+(d.bold?"on":"")+'"><span class="st-ic" style="font-weight:800;">B</span>Bold</button>'
   + '<button id="stItalicT" class="'+(d.italic?"on":"")+'"><span class="st-ic" style="font-style:italic;font-family:serif;">I</span>Italic</button>'
   + '<button id="stAlignT"><span class="st-ic">'+alignIc+'</span>Align'+(d.align?' ('+d.align+')':'')+'</button>'
-  + '<button id="stResetT"><span class="st-ic">↺</span>Reset</button></div>'
+  + '<button id="stResetT"><span class="st-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:21px;height:21px;"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 3v4h4"/></svg></span>Reset</button></div>'
   + palHTML("bg", BG_PALETTE, d.bg)
   + palHTML("fg", FG_PALETTE, d.color)
   + '<div class="sample-box" id="ecSample" style="'+sampleStyle+'">Sample Text</div>'
   + '<div style="margin-top:22px;">'
   + '<button class="ec-row" id="ecGraph"><span class="ec-ic">📊</span>Summary on Graph</button>'
-  + '<button class="ec-row" id="ecInsertLeft"><span class="ec-ic">▦</span>Insert Column on left</button>'
+  + (isQuick(tb) ? '<button class="ec-row" id="ecInsertLeft"><span class="ec-ic">▦</span>Insert Column on left</button>' : '')
   + '<button class="ec-row" id="ecSortA"><span class="ec-ic">↑</span>'+L("সর্ট করুন (ছোট → বড়)","Sort Ascending")+'</button>'
   + '<button class="ec-row" id="ecSortD"><span class="ec-ic">↓</span>'+L("সর্ট করুন (বড় → ছোট)","Sort Descending")+'</button>'
   + '<button class="ec-row" id="ecFilter"><span class="ec-ic">🔍</span>'+L("এই কলামে ফিল্টার","Filter this Column")+'</button>'
@@ -851,7 +933,7 @@ function renderEditColumn(){
  document.querySelectorAll("[data-pal-fg]").forEach(function(b){ b.onclick = function(){ d.color = b.getAttribute("data-pal-fg"); document.querySelectorAll("[data-pal-fg]").forEach(function(x){x.classList.remove("on");}); b.classList.add("on"); refreshSample(); }; });
  $("ecVisRow").onclick = function(){ d.visible = !d.visible; $("ecVis").classList.toggle("on", d.visible); };
  $("ecGraph").onclick = function(){ saveEditDraft(false); graphSummarySheet(tb, col); };
- $("ecInsertLeft").onclick = function(){
+ var eil = $("ecInsertLeft"); if(eil) eil.onclick = function(){
    saveEditDraft(false);
    var idx = tb.cols.indexOf(col);
    addColumnDialog("Column " + (tb.cols.length+1), tb.cols, function(nc){ tb.cols.splice(idx,0,nc); saveDB(true); view={name:"table"}; render(); toast("✓"); });
@@ -918,30 +1000,32 @@ function renderHeader(){
  var hb = $("topbar"); var h = "";
  if(view.name==="home"){
    var cnt = homeFolder==="ALL" ? DB.tables.length : DB.tables.filter(function(x){return x.folder===homeFolder;}).length;
-   h = '<button class="icon-btn" id="hDrawer" aria-label="Menu">☰</button>'
-     + '<button class="ttl-btn" id="hFolderBtn">'+esc(homeFolder==="ALL" ? t("allTables")+" ("+bnNum(cnt)+")" : homeFolder+" ("+bnNum(cnt)+")")+' <span style="font-size:12px;">▾</span></button>'
+   h = '<button class="icon-btn" id="hDrawer" aria-label="Menu">'+SVG_MENU+'</button>'
+     + '<button class="ttl-btn" id="hFolderBtn">'+esc(homeFolder==="ALL" ? t("allTables")+" ("+bnNum(cnt)+")" : homeFolder+" ("+bnNum(cnt)+")")+' '+SVG_CARET+'</button>'
      + '<span style="flex:1"></span>'
      + '<button class="icon-btn" id="hSearch" aria-label="Search">'+SVG_SEARCH+'</button>'
      + '<button class="icon-btn" id="hSort" aria-label="Sort">'+SVG_SORT+'</button>'
-     + '<button class="icon-btn" id="hMenu" aria-label="Menu">⋮</button>';
+     + '<button class="icon-btn" id="hMenu" aria-label="Menu">'+SVG_MORE+'</button>';
  } else if(view.name==="new"){
-   h = '<button class="icon-btn" id="hBack" aria-label="Back">←</button><div class="ttl">Create New Table</div>';
+   h = '<button class="icon-btn back-circle" id="hBack" aria-label="Back">'+SVG_BACK+'</button><div class="ttl">Create New Table</div>';
  } else if(view.name==="setup"){
-   h = '<button class="icon-btn" id="hBack" aria-label="Back">←</button><div class="ttl">Create New Table</div>';
+   h = '<button class="icon-btn" id="hBack" aria-label="Back">'+SVG_BACK+'</button><div class="ttl">Create New Table</div>';
+ } else if(view.name==="people"){
+   h = '<button class="icon-btn" id="hBack" aria-label="Back">'+SVG_BACK+'</button><div class="ttl">Add People</div>';
  } else if(view.name==="table"){
    var tb = findTable(curTableId);
-   h = '<button class="icon-btn" id="hBack" aria-label="Back">←</button><div class="ttl">'+esc(tb?tb.name:"")+'</div>'
+   h = '<button class="icon-btn" id="hBack" aria-label="Back">'+SVG_BACK+'</button><div class="ttl">'+esc(tb?tb.name:"")+'</div>'
      + '<button class="icon-btn" id="hRefresh" aria-label="Sync">'+SVG_REFRESH+'</button>'
      + '<button class="icon-btn" id="hSearch" aria-label="Search">'+SVG_SEARCH+'</button>';
  } else if(view.name==="editcol"){
-   h = '<button class="icon-btn" id="hBack" aria-label="Back">←</button><div class="ttl">Edit Column Properties</div><button class="save-pill" id="hEditSave">Save</button>';
+   h = '<button class="icon-btn" id="hBack" aria-label="Back">'+SVG_BACK+'</button><div class="ttl">Edit Column Properties</div><button class="save-pill" id="hEditSave">Save</button>';
  } else if(view.name==="form"){
-   h = '<button class="icon-btn" id="hBack" aria-label="Close">✕</button><div class="ttl" style="font-size:16.5px;">'+(formCtx && formCtx.isNew ? L("All Columns - নতুন সারি","All Columns - Add New Row") : L("All Columns - সারি এডিট","All Columns - Edit Row"))+'</div>'
-     + '<button class="icon-btn" id="hFormSave" aria-label="Save">✓</button>';
+   h = '<button class="icon-btn" id="hBack" aria-label="Close">'+SVG_CLOSE+'</button><div class="ttl" style="font-size:16.5px;">'+(formCtx && formCtx.isNew ? L("All Columns - নতুন সারি","All Columns - Add New Row") : L("All Columns - সারি এডিট","All Columns - Edit Row"))+'</div>'
+     + '<button class="icon-btn" id="hFormSave" aria-label="Save">'+SVG_CHECK+'</button>';
  } else if(view.name==="filter"){
-   h = '<button class="icon-btn" id="hBack" aria-label="Back">←</button><div class="ttl">'+t("filter")+'</div>';
+   h = '<button class="icon-btn" id="hBack" aria-label="Back">'+SVG_BACK+'</button><div class="ttl">'+t("filter")+'</div>';
  } else if(view.name==="preview"){
-   h = '<button class="icon-btn" id="hBack" aria-label="Back">←</button><div class="ttl">Preview</div>'
+   h = '<button class="icon-btn" id="hBack" aria-label="Back">'+SVG_BACK+'</button><div class="ttl">Preview</div>'
      + '<button class="icon-btn" id="hPdfDl" aria-label="Save as PDF">'+SVG_DL+'</button>';
  }
  hb.innerHTML = h;
@@ -951,7 +1035,7 @@ function renderHeader(){
  if((b=$("hMenu"))) b.onclick = homeMenu;
  if((b=$("hSort"))) b.onclick = function(){ homeSort = homeSort==="recent" ? "name" : "recent"; toast(homeSort==="name" ? L("নাম অনুযায়ী সাজানো","Sorted by name") : L("সাম্প্রতিক অনুযায়ী সাজানো","Sorted by recent")); renderHome(); };
  if((b=$("hBack"))) b.onclick = function(){
-   if(view.name==="table" || view.name==="new") goHome();
+   if(view.name==="table" || view.name==="new" || view.name==="people") goHome();
    else if(view.name==="editcol"){ editCtx=null; view={name:"table"}; render(); }
    else if(view.name==="setup"){ view={name:"new"}; render(); }
    else if(view.name==="form"){ view={name:"table"}; render(); }
@@ -1081,6 +1165,7 @@ function render(){
  if(view.name==="home") renderHome();
  else if(view.name==="new") renderNew();
  else if(view.name==="setup") renderSetup();
+ else if(view.name==="people") renderPeople();
  else if(view.name==="table") renderTable();
  else if(view.name==="editcol") renderEditColumn();
  else if(view.name==="form") renderForm();
@@ -1149,38 +1234,141 @@ function renderHome(){
  if(homeSort==="name") list = list.slice().sort(function(a,b){ return a.name.localeCompare(b.name); });
  else list = list.slice().sort(function(a,b){ return (b.updatedAt||0)-(a.updatedAt||0); });
  var h = '<div class="search-row'+(homeSearchOpen?" open":"")+'"><input id="tblSearch" type="search" placeholder="'+t("searchTables")+'" value="'+esc(homeQuery)+'"></div>';
- if(!DB.tables.length){ h += '<div class="empty"><div style="font-size:38px;margin-bottom:8px;">🗂️</div><b>'+t("noTables")+'</b><br>'+t("noTablesSub")+'</div>'; }
+ if(!DB.tables.length){ h += '<div class="home-empty" id="homeEmpty" role="button" aria-label="Start with a Quick Table"><div class="empty-illus">'+EMPTY_ILLUS+'</div><div class="empty-txt">START WITH A QUICK TABLE</div></div>'; }
  else if(!list.length){ h += '<div class="empty">'+L("কিছু পাওয়া যায়নি","Nothing found")+'</div>'; }
  else{
    h += '<div class="table-grid">';
    list.forEach(function(tb){
-     h += '<div class="tcard" data-open="'+tb.id+'" role="button" tabindex="0"><b>'+esc(tb.name)+'</b><span class="ttime">'+esc(timeAgo(tb.updatedAt))+'</span><span class="ticon">'+CARD_ICON+'</span><button class="cmenu" data-cmenu="'+tb.id+'" aria-label="Table menu">⋮</button></div>';
+     h += '<div class="tcard" data-open="'+tb.id+'" role="button" tabindex="0"><b>'+esc(tb.name)+'</b><span class="ttime">'+esc(timeAgo(tb.updatedAt))+'</span><span class="ttag"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.4 11.6l-9-9A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7c0 .5.2 1 .6 1.4l9 9a2 2 0 0 0 2.8 0l7-7a2 2 0 0 0 0-2.8zM6.5 8A1.5 1.5 0 1 1 8 6.5 1.5 1.5 0 0 1 6.5 8z"/></svg>'+esc(tb.folder)+'</span><span class="ticon">'+CARD_ICON+'</span><button class="cmenu" data-cmenu="'+tb.id+'" aria-label="Table menu">'+SVG_MORE+'</button></div>';
    });
    h += '</div>';
  }
  $("mainWrap").innerHTML = h;
+ var he = $("homeEmpty"); if(he) he.onclick = function(){ if(me()) quickCreate(); };
  var s = $("tblSearch");
  if(s) s.addEventListener("input", function(){ homeQuery = s.value; var pos = s.selectionStart; renderHome(); var n=$("tblSearch"); if(n){ n.focus(); try{n.setSelectionRange(pos,pos);}catch(e){} } });
  document.querySelectorAll("[data-open]").forEach(function(el){ el.addEventListener("click", function(e){ if(e.target.closest("[data-cmenu]")) return; openTable(el.getAttribute("data-open")); }); });
- document.querySelectorAll("[data-cmenu]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); var tb = findTable(b.getAttribute("data-cmenu")); if(tb) tableCardMenu(tb); }); });
+ document.querySelectorAll("[data-cmenu]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); var tb = findTable(b.getAttribute("data-cmenu")); if(tb) tableCardMenu(tb, b); }); });
 }
-function tableCardMenu(tb){
- var h = '<h3>'+esc(tb.name)+'</h3><p class="sub">🏷 '+esc(tb.folder)+' • '+bnNum(tb.rows.length)+' '+t("rows")+'</p><div class="menu-list">'
-  + '<button id="cmOpen">📂 '+L("খুলুন","Open")+'</button>'
-  + '<button id="cmRename">✎ '+L("নাম বদলান","Rename")+'</button>'
-  + '<button id="cmMove">🏷 '+L("ট্যাগ বদলান","Change Tag")+'</button>'
-  + (canDeleteTable() ? '<button id="cmDel" class="danger">🗑 '+t("del")+'</button>' : '')
-  + '</div>';
- openSheet(h);
- $("cmOpen").onclick = function(){ closeSheet(); openTable(tb.id); };
- $("cmRename").onclick = function(){ closeSheet(); nameDialog(L("টেবিলের নাম বদলান","Rename Table"), tb.name, t("save"), function(n){ tb.name=n; saveDB(true); render(); }); };
- $("cmMove").onclick = function(){
-   var mh = '<h3>'+L("ট্যাগ বাছুন","Choose Tag")+'</h3><div class="menu-list">';
-   DB.folders.forEach(function(f){ mh += '<button data-mv="'+esc(f)+'">🏷 '+esc(f)+(f===tb.folder?" ✓":"")+'</button>'; });
-   mh += '</div>'; openSheet(mh);
-   document.querySelectorAll("[data-mv]").forEach(function(b){ b.onclick = function(){ tb.folder = b.getAttribute("data-mv"); saveDB(true); closeSheet(); render(); toast("✓"); }; });
+/* ---------------- Home card ⋮ popup menu (video-matched) ---------------- */
+var PM_ICO = {
+ form:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16.5" rx="2.5"/><path d="M7.5 9h6M7.5 12.5h9M7.5 16h4.5"/></svg>',
+ rename:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 6.5l5 5L8 21H3v-5l9.5-9.5z"/><path d="M10.5 8.5l5 5M15.5 3.5a2.1 2.1 0 0 1 3 3l-1.5 1.5-5-5 1.5-1.5a2.1 2.1 0 0 1 2-1z" stroke="none"/><path d="M14 5l5 5"/></svg>',
+ tag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 3.5H11L20.5 13a2 2 0 0 1 0 2.8l-4.7 4.7a2 2 0 0 1-2.8 0L3.5 11V3.5z"/><circle cx="8" cy="8" r="1.5"/></svg>',
+ home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M10.6 5h2.8M11 18.6h2"/></svg>',
+ dup:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11.5" height="11.5" rx="2"/><path d="M5.5 15h-1A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5v1"/></svg>',
+ people:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.4"/><path d="M3.2 19.8a5.8 5.8 0 0 1 11.6 0"/><path d="M15.8 5.5a3.4 3.4 0 0 1 0 6.2M18 14.3a5.8 5.8 0 0 1 2.8 5.5"/></svg>',
+ del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M9.5 6V4.8A1.3 1.3 0 0 1 10.8 3.5h2.4A1.3 1.3 0 0 1 14.5 4.8V6M6.5 6.5l.9 12A2 2 0 0 0 9.4 20.5h5.2a2 2 0 0 0 2-2l.9-12"/><path d="M10 10.5v6M14 10.5v6"/></svg>',
+ chevR:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>'
+};
+function closePopMenu(){ var p = $("popMenu"); if(p) p.remove(); var b = $("popBack"); if(b) b.remove(); }
+function tableCardMenu(tb, anchorBtn){
+ closePopMenu();
+ var back = document.createElement("div"); back.id = "popBack"; back.className = "pop-back";
+ var m = document.createElement("div"); m.id = "popMenu"; m.className = "pop-menu"; m.setAttribute("role","menu");
+ function item(id, ic, label, chev){
+   return '<button class="pop-item" id="'+id+'" role="menuitem"><span class="pi-ic">'+ic+'</span><span>'+label+'</span>'+(chev?'<span class="pi-chev">'+PM_ICO.chevR+'</span>':'')+'</button>';
+ }
+ m.innerHTML =
+    item("pmForm", PM_ICO.form, "Form entry")
+  + item("pmRename", PM_ICO.rename, "Rename")
+  + item("pmTag", PM_ICO.tag, "Tag")
+  + item("pmHome", PM_ICO.home, "Add to Homescreen", true)
+  + item("pmDup", PM_ICO.dup, "Duplicate")
+  + item("pmPeople", PM_ICO.people, "Add People")
+  + item("pmDel", PM_ICO.del, "Delete");
+ document.body.appendChild(back); document.body.appendChild(m);
+ var mw = Math.min(322, window.innerWidth - 20);
+ m.style.width = mw + "px";
+ var r = anchorBtn ? anchorBtn.getBoundingClientRect() : {bottom:80, right:window.innerWidth-12, top:70};
+ var left = Math.max(10, Math.min(r.right - mw, window.innerWidth - mw - 10));
+ m.style.left = left + "px";
+ var mh = m.offsetHeight || 400;
+ var top = r.bottom + 6;
+ if(top + mh > window.innerHeight - 8) top = Math.max(8, r.top - mh - 6);
+ m.style.top = top + "px";
+ back.addEventListener("click", closePopMenu);
+ $("pmForm").onclick = function(){ closePopMenu(); curTableId = tb.id; startForm(tb, null); };
+ $("pmRename").onclick = function(){ closePopMenu(); nameDialog(L("টেবিলের নাম বদলান","Rename Table"), tb.name, t("save"), function(n){ tb.name = n; tb.updatedAt = Date.now(); saveDB(true); render(); }); };
+ $("pmTag").onclick = function(){
+   closePopMenu();
+   var mh2 = '<h3>'+L("ট্যাগ বাছুন","Choose Tag")+'</h3><div class="menu-list">';
+   DB.folders.forEach(function(f){ mh2 += '<button data-mv="'+esc(f)+'">🏷 '+esc(f)+(f===tb.folder?" ✓":"")+'</button>'; });
+   mh2 += '</div>'; openSheet(mh2);
+   document.querySelectorAll("[data-mv]").forEach(function(b){ b.onclick = function(){ tb.folder = b.getAttribute("data-mv"); tb.updatedAt = Date.now(); saveDB(true); closeSheet(); render(); toast("✓"); }; });
  };
- var d = $("cmDel"); if(d) d.onclick = function(){ confirmSheet(L("টেবিল ডিলিট?","Delete table?"), '"'+tb.name+'" '+L("ও তার সব ডাটা মুছে যাবে।","and all its data will be removed."), t("del"), true, function(){ DB.tables = DB.tables.filter(function(x){return x.id!==tb.id;}); saveDB(true); render(); }); };
+ $("pmHome").onclick = function(){
+   closePopMenu();
+   var hh = '<h3>Add to Homescreen</h3><p class="sub">'+L("লিংক কপি করে রাখুন, অথবা ফোনের ব্রাউজার মেনু থেকে “Add to Home screen” চাপ দিলে এই টেবিলের শর্টকাট হোমস্ক্রিনে যুক্ত হবে।","Copy the link, or use your phone browser menu → “Add to Home screen” to pin a shortcut to this table.")+'</p><div class="menu-list">'
+     + '<button id="hsCopyApp">🔗 '+L("অ্যাপের লিংক কপি করুন","Copy App Link")+'</button>'
+     + '<button id="hsCopyTable">🔗 '+L("এই টেবিলের লিংক কপি করুন","Copy Table Link")+'</button></div>';
+   openSheet(hh);
+   function cp(txt){ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ toast(L("লিংক কপি হয়েছে ✓","Link copied ✓")); }, function(){ toast(txt); }); } else toast(txt); }
+   $("hsCopyApp").onclick = function(){ closeSheet(); cp(APP_URL); };
+   $("hsCopyTable").onclick = function(){ closeSheet(); cp(APP_URL + "#table=" + tb.id); };
+ };
+ $("pmDup").onclick = function(){ closePopMenu(); duplicateTable(tb); render(); toast(L("কপি তৈরি হয়েছে ✓","Duplicated ✓")); };
+ $("pmPeople").onclick = function(){ closePopMenu(); peopleCtx = { tableId: tb.id, email:"", role:"Administrator" }; view = {name:"people"}; render(); window.scrollTo(0,0); };
+ $("pmDel").onclick = function(){ closePopMenu(); confirmSheet(L("টেবিল ডিলিট?","Delete table?"), '"'+tb.name+'" '+L("ও তার সব ডাটা মুছে যাবে।","and all its data will be removed."), t("del"), true, function(){ DB.tables = DB.tables.filter(function(x){return x.id!==tb.id;}); saveDB(true); render(); }); };
+}
+function duplicateTable(tb){
+ var base = tb.name.replace(/\s*\(\d+\)\s*$/,"");
+ var taken = {}; DB.tables.forEach(function(x){ taken[x.name] = 1; });
+ var n = 1, name = base + " (1)";
+ while(taken[name]){ n++; name = base + " (" + n + ")"; }
+ var cols = tb.cols.map(function(c){ return JSON.parse(JSON.stringify(c)); });
+ var rows = tb.rows.map(function(r){ return { id:uid(), cells:JSON.parse(JSON.stringify(r.cells||{})), styles:JSON.parse(JSON.stringify(r.styles||{})), enteredBy:r.enteredBy||"", createdAt:Date.now() }; });
+ var nt = { id:uid(), name:name, cols:cols, rows:rows, folder:tb.folder, savedFilters:[], members:JSON.parse(JSON.stringify(tb.members||[])), createdBy:(me()||{}).name||"", createdAt:Date.now(), updatedAt:Date.now() };
+ if(tb.quick) nt.quick = true;
+ DB.tables.splice(DB.tables.indexOf(tb)+1, 0, nt); saveDB(true);
+ return nt;
+}
+/* ---------------- Add People screen (video-matched) ---------------- */
+var peopleCtx = null;
+var ROLE_INFO = [
+ { id:"Administrator", desc:"Full access rights to manage team members, table structure and data." },
+ { id:"Editor", desc:"Can add, edit and delete data in this table, but cannot manage team members or change the table structure." },
+ { id:"Viewer", desc:"Can only view the data in this table. Cannot add, edit or delete anything." }
+];
+function renderPeople(){
+ renderHeader();
+ var tb = peopleCtx ? findTable(peopleCtx.tableId) : null;
+ if(!tb){ goHome(); return; }
+ if(!Array.isArray(tb.members)) tb.members = [];
+ var role = peopleCtx.role || "Administrator";
+ var ri = ROLE_INFO[0]; for(var i=0;i<ROLE_INFO.length;i++) if(ROLE_INFO[i].id===role) ri = ROLE_INFO[i];
+ var h = '<div class="people-wrap">'
+  + '<input class="people-pill" id="ppEmail" type="email" autocomplete="off" placeholder="List of Team Members" value="'+esc(peopleCtx.email||"")+'">'
+  + '<div style="height:16px"></div>'
+  + '<select class="people-pill" id="ppRole" aria-label="Role">'
+  + ROLE_INFO.map(function(r){ return '<option value="'+r.id+'"'+(r.id===role?" selected":"")+'>'+r.id+'</option>'; }).join("")
+  + '</select>'
+  + '<p class="people-desc" id="ppDesc">'+esc(ri.desc)+'</p>'
+  + '<button class="people-done" id="ppDone" disabled>Done</button>';
+ if(tb.members.length){
+   h += '<div class="secttl" style="margin-top:30px;">'+L("টিম মেম্বার","Team Members")+' ('+bnNum(tb.members.length)+')</div>';
+   tb.members.forEach(function(mm, mi){
+     h += '<div class="member-row"><span class="member-av">'+esc((mm.email||"?").charAt(0))+'</span><span class="m-email">'+esc(mm.email)+'</span><span class="m-role">'+esc(mm.role)+'</span><button class="member-x" data-mx="'+mi+'" aria-label="Remove member">'+SVG_CLOSE_SM+'</button></div>';
+   });
+ }
+ h += '</div>';
+ $("mainWrap").innerHTML = h;
+ var inp = $("ppEmail"), done = $("ppDone"), sel = $("ppRole");
+ function updDone(){ done.disabled = !inp.value.trim(); }
+ inp.addEventListener("input", function(){ peopleCtx.email = inp.value; updDone(); });
+ sel.addEventListener("change", function(){ peopleCtx.role = sel.value; var d = ROLE_INFO[0]; for(var i=0;i<ROLE_INFO.length;i++) if(ROLE_INFO[i].id===sel.value) d = ROLE_INFO[i]; $("ppDesc").textContent = d.desc; });
+ updDone();
+ done.onclick = function(){
+   var email = inp.value.trim();
+   if(!email || email.indexOf("@")<0){ toast(L("সঠিক ইমেইল দিন","Enter a valid email")); return; }
+   var found = null;
+   tb.members.forEach(function(mm){ if(mm.email.toLowerCase()===email.toLowerCase()) found = mm; });
+   if(found) found.role = sel.value; else tb.members.push({ email:email, role:sel.value, addedAt:Date.now() });
+   tb.updatedAt = Date.now(); saveDB(true);
+   peopleCtx.email = ""; peopleCtx.role = sel.value;
+   renderPeople(); toast(L("মেম্বার যোগ হয়েছে ✓","Member added ✓"));
+ };
+ document.querySelectorAll("[data-mx]").forEach(function(b){ b.onclick = function(){ tb.members.splice(+b.getAttribute("data-mx"),1); saveDB(true); renderPeople(); }; });
 }
 </script>
 <script>
@@ -1193,7 +1381,7 @@ function renderNew(){
  var CAM_ICON = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#a9c8f5" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2L9 4.5h6L16.5 7h2A1.5 1.5 0 0 1 20 8.5V18a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18z" fill="#333a45"/><circle cx="12" cy="13" r="3.6" fill="#1d2025"/><circle cx="12" cy="13" r="1.6" fill="#a9c8f5"/></svg>';
  var SPARK_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="#a9c8f5"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/><path d="M19 15.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/></svg>';
  var h = '<div class="new-wrap">'
-  + '<button class="upload-card" id="upExcelCard"><span class="xl-ic">'+XL_ICON+'</span><span style="flex:1;min-width:0;"><b>Upload Excel File</b><span>Import .xlsx File</span></span><span class="upload-plus">+</span></button>'
+  + '<button class="upload-card" id="upExcelCard"><span class="xl-ic">'+XL_ICON+'</span><span style="flex:1;min-width:0;"><b>Upload Excel File</b><span>Import .xlsx File</span></span><span class="upload-plus">'+SVG_PLUS+'</span></button>'
   + '<div class="ai-gen-head">'+SPARK_ICON+'AI Table Generator</div>'
   + '<div class="ai-gen-box"><div class="ai-gen-left"><p>Describe your table and let AI create it for you</p>'
   + '<textarea id="aiText" rows="2" placeholder="'+L("যেমন: গেস্ট লিস্ট, নাম মোবাইল টাকা জমা বাকি","e.g. guest list with name, mobile, amount, deposit, due")+'"></textarea>'
@@ -1281,31 +1469,119 @@ function startSetup(tp){
  }
  view = {name:"setup"}; render(); window.scrollTo(0,0);
 }
+/* ---------------- Template setup screen (video-matched) ---------------- */
+var GRIP_SVG = (function(){ var d=""; [6,12,18].forEach(function(x){ [4,9.3,14.6,20].forEach(function(y){ d += '<circle cx="'+x+'" cy="'+y+'" r="1.5"/>'; }); }); return '<svg viewBox="0 0 24 24" width="17" height="24" fill="currentColor">'+d+'</svg>'; })();
+var SU_PLUS = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+function suSample(c, r){
+ var n = r + 1;
+ switch(c.type){
+  case "time": return r === 0 ? "09:00" : "010:00";
+  case "date": return r === 0 ? "2026-03-11" : "2026-03-12";
+  case "phone": return "+1 555 010" + n;
+  case "select": return (c.options && c.options[r]) || (c.options && c.options[0]) || (c.name + " " + n);
+  case "checkbox": case "photo": case "draw": case "sign": case "audio": case "barcode": return "";
+  case "amount": return r === 0 ? "100" : "200";
+  case "number": return String(n);
+  case "formula": return "0";
+  default: return c.name + " " + n;
+ }
+}
+function setupTypeGlyph(id){
+ if(id === "text") return '<span class="su-aa">Aa</span>';
+ if(id === "checkbox") return '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5" fill="#a9c8f5"/><path d="M8 12.6l2.7 2.7L16.3 9.4" fill="none" stroke="#141a21" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ if(id === "date") return '<svg viewBox="0 0 24 24" fill="none" stroke="#a9c8f5" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/><text x="12" y="17.8" font-size="7.5" font-weight="700" fill="#a9c8f5" stroke="none" text-anchor="middle">15</text></svg>';
+ if(id === "select") return '<svg viewBox="0 0 24 24" fill="none" stroke="#a9c8f5" stroke-width="2" stroke-linecap="round"><path d="M9.5 6H20M9.5 12H20M9.5 18H20"/><path d="M4.2 6h.01M4.2 12h.01M4.2 18h.01" stroke-width="3"/></svg>';
+ var m = typeMeta(id);
+ return '<svg viewBox="0 0 24 24" fill="none" stroke="#a9c8f5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+m.ic+'</svg>';
+}
+function setupSetType(c, nt){
+ c.type = nt;
+ if(nt === "select" && (!c.options || !c.options.length)) c.options = ["Option 1","Option 2","Option 3"];
+ if(nt !== "formula") c.formula = null;
+ c._sv = [suSample(c,0), suSample(c,1)];
+}
+function setupWidthSheet(sc, c){
+ var opts = [0.5, 1, 1.5, 2, 2.5, 3];
+ var h = '<h3>'+L("কলামের চওড়া","Column Width")+'</h3><div class="menu-list">'
+  + opts.map(function(w){ return '<button data-sw="'+w+'">'+w.toFixed(1)+'x'+(((c.width||1)===w)?' ✓':'')+'</button>'; }).join("") + '</div>';
+ openSheet(h);
+ document.querySelectorAll("[data-sw]").forEach(function(b){ b.onclick = function(){ c.width = parseFloat(b.getAttribute("data-sw")); closeSheet(); renderSetup(); }; });
+}
+function bindSetupDrag(sc){
+ document.querySelectorAll("[data-grip]").forEach(function(g){
+  g.addEventListener("pointerdown", function(e){
+   e.preventDefault();
+   var startIdx = +g.getAttribute("data-grip");
+   var rowEl = g.closest(".chk-row"); if(!rowEl) return;
+   var rowsEls = Array.prototype.slice.call(document.querySelectorAll(".chk-row[data-srow]"));
+   var tops = rowsEls.map(function(el){ return el.offsetTop; });
+   var step = rowsEls.length > 1 ? (tops[1] - tops[0]) : rowEl.offsetHeight;
+   if(!step) step = rowEl.offsetHeight || 69;
+   var startY = e.clientY, curTarget = startIdx;
+   rowEl.classList.add("dragging");
+   try{ g.setPointerCapture(e.pointerId); }catch(err){}
+   function mv(ev){
+     var dy = ev.clientY - startY;
+     rowEl.style.transform = "translateY("+dy+"px)";
+     var tg = startIdx + Math.round(dy / step);
+     tg = Math.max(0, Math.min(sc.cols.length - 1, tg));
+     curTarget = tg;
+     rowsEls.forEach(function(el, i){
+       if(el === rowEl) return;
+       var shift = 0;
+       if(startIdx < tg && i > startIdx && i <= tg) shift = -step;
+       else if(startIdx > tg && i < startIdx && i >= tg) shift = step;
+       el.style.transition = "transform .15s ease";
+       el.style.transform = shift ? "translateY("+shift+"px)" : "";
+     });
+   }
+   function up(){
+     g.removeEventListener("pointermove", mv);
+     g.removeEventListener("pointerup", up);
+     g.removeEventListener("pointercancel", up);
+     if(curTarget !== startIdx){ var c = sc.cols.splice(startIdx,1)[0]; sc.cols.splice(curTarget,0,c); }
+     renderSetup();
+   }
+   g.addEventListener("pointermove", mv);
+   g.addEventListener("pointerup", up);
+   g.addEventListener("pointercancel", up);
+  });
+ });
+}
 function renderSetup(){
  if(!setupCtx){ view={name:"new"}; renderNew(); return; }
  renderHeader();
  var sc = setupCtx;
+ sc.cols.forEach(function(c, i){
+   if(!c._sv){
+     var s0 = sc.samples && sc.samples[0] ? sc.samples[0][i] : undefined;
+     var s1 = sc.samples && sc.samples[1] ? sc.samples[1][i] : undefined;
+     c._sv = [ (s0 !== undefined && s0 !== "") ? String(s0) : suSample(c,0), (s1 !== undefined && s1 !== "") ? String(s1) : suSample(c,1) ];
+   }
+ });
  var h = '<div class="setup-wrap">';
  h += '<div class="setup-chips">';
  TEMPLATES.forEach(function(tp){ h += '<button class="setup-chip'+(sc.tplKey===tp.key?" on":"")+'" data-stpl="'+tp.key+'">'+tp.icon+esc(L(tp.bn,tp.en))+'</button>'; });
  h += '</div>';
- h += '<div class="name-field"><label>Table Name</label><input id="suName" value="'+esc(sc.name)+'"><button class="nx" id="suClear" aria-label="Clear name">✕</button></div>';
+ h += '<div class="name-field"><label>Table Name</label><input id="suName" value="'+esc(sc.name)+'"><button class="nx" id="suClear" aria-label="Clear name">'+SVG_CLOSE_SM+'</button></div>';
  var onCols = sc.cols.filter(function(c){return c.on;});
  h += '<div class="preview-box"><table><thead><tr>'+onCols.map(function(c){return '<th>'+esc(c.name)+'</th>';}).join("")+'</tr></thead><tbody>';
- var pvRows = (sc.samples && sc.samples.length) ? sc.samples.slice(0,3) : [["",""],["",""]];
- pvRows.forEach(function(sr){
-   h += '<tr>'+onCols.map(function(c,ci){ var v = sr[ci]==null?"":String(sr[ci]); return '<td class="'+((c.type==="date"||c.type==="time")&&v?"dt":"")+'">'+esc(v)+'</td>'; }).join("")+'</tr>';
+ [0,1].forEach(function(r){
+   h += '<tr>'+onCols.map(function(c){ return '<td class="dt">'+esc(c._sv[r]||"")+'</td>'; }).join("")+'</tr>';
  });
  h += '</tbody></table></div>';
  sc.cols.forEach(function(c, i){
-   h += '<div class="chk-row'+(c.on?"":" off")+'"><button class="chk-box" data-chk="'+i+'" aria-label="Toggle column">✓</button><button class="chk-txt" data-chkname="'+i+'" style="flex:1;text-align:left;"><b>'+esc(c.name)+'</b><span>'+esc(TYPE_LABEL[c.type]||"Text")+(c.type==="formula"&&c.formula?' • '+esc(formulaText({cols:sc.cols}, c)):'')+'</span></button></div>';
+   h += '<div class="chk-row'+(c.on?"":" off")+'" data-srow="'+i+'"><button class="chk-box" data-chk="'+i+'" aria-label="Toggle column">'+SVG_CHK+'</button><span class="chk-grip" data-grip="'+i+'" role="button" aria-label="Drag to reorder" title="Drag to reorder">'+GRIP_SVG+'</span><button class="chk-txt" data-chkname="'+i+'" style="flex:1;text-align:left;min-width:0;"><b>'+esc(c.name)+'</b><span>'+esc(TYPE_LABEL[c.type]||"Text")+(c.type==="formula"&&c.formula?' • '+esc(formulaText({cols:sc.cols}, c)):'')+'</span></button><button class="chk-wchip" data-wchip="'+i+'" aria-label="Column width">'+(c.width||1).toFixed(1)+'x</button><button class="chk-tico" data-tico="'+i+'" aria-label="Change column type">'+setupTypeGlyph(c.type)+'</button></div>';
  });
- h += '<button class="chk-row" id="suAddCol"><span class="chk-box" style="border-color:#4b5158;color:#cfd8dc;">+</span><span class="chk-txt"><b style="color:#cfd8dc;">'+L("নতুন কলাম যোগ করুন","Add Column")+'</b></span></button>';
+ h += '<button class="su-add" id="suAddCol" aria-label="Add column">'+SU_PLUS+'</button>';
  h += '</div>';
- h += '<div class="setup-foot"><button class="create-btn" id="suCreate">✓ Create New Table</button><button class="gear-btn" id="suGear" aria-label="Options">⚙</button></div>';
+ h += '<div class="setup-foot"><button class="create-btn" id="suCreate">'+SVG_CHECK_SM+'Create New Table</button><button class="gear-btn" id="suGear" aria-label="Options">'+SVG_GEAR+'</button></div>';
  $("mainWrap").innerHTML = h;
- $("suName").addEventListener("input", function(){ sc.name = $("suName").value; });
- $("suClear").onclick = function(){ sc.name=""; $("suName").value=""; $("suName").focus(); };
+ var nameInp = $("suName"), createBtn = $("suCreate");
+ function updCreate(){ createBtn.disabled = !(nameInp.value || "").trim(); }
+ nameInp.addEventListener("input", function(){ sc.name = nameInp.value; updCreate(); });
+ $("suClear").onclick = function(){ sc.name=""; nameInp.value=""; updCreate(); nameInp.focus(); };
+ updCreate();
  document.querySelectorAll("[data-stpl]").forEach(function(b){ b.onclick = function(){
    var tp = TEMPLATES.find(function(x){return x.key===b.getAttribute("data-stpl");});
    if(tp){ sc.tplKey = tp.key; sc.name = L(tp.bn,tp.en); sc.cols = tp.cols().map(function(c){ c.on = true; return c; }); sc.samples = tp.samples||[]; sc.scanImg = null; renderSetup(); }
@@ -1315,6 +1591,12 @@ function renderSetup(){
    var c = sc.cols[+b.getAttribute("data-chkname")];
    nameDialog(L("কলামের নাম","Column Name"), c.name, t("save"), function(n){ c.name = n; renderSetup(); });
  }; });
+ document.querySelectorAll("[data-wchip]").forEach(function(b){ b.onclick = function(){ setupWidthSheet(sc, sc.cols[+b.getAttribute("data-wchip")]); }; });
+ document.querySelectorAll("[data-tico]").forEach(function(b){ b.onclick = function(){
+   var c = sc.cols[+b.getAttribute("data-tico")];
+   typeModal(c.type, function(nt){ if(nt !== c.type) setupSetType(c, nt); renderSetup(); });
+ }; });
+ bindSetupDrag(sc);
  $("suAddCol").onclick = function(){
    addColumnDialog("Column " + (sc.cols.length+1), sc.cols, function(col){ col.on = true; sc.cols.push(col); renderSetup(); });
  };
@@ -1333,10 +1615,13 @@ function renderSetup(){
    if(!cols.length){ toast(L("অন্তত একটি কলাম বাছুন","Select at least one column")); return; }
    var name = (sc.name||"").trim() || "Untitled Table";
    var tb = makeTable(name, cols, sc.folder);
-   if(sc.withSamples && sc.samples && sc.samples.length){
-     sc.samples.forEach(function(sr){
-       var cells = {}; cols.forEach(function(c,ci){ var v = sr[ci]; if(v!==undefined && v!=="") cells[c.id] = c.type==="checkbox" ? (v==="✓"||v===true) : v; });
-       tb.rows.push({id:uid(), cells:cells, styles:{}, enteredBy:(me()||{}).name||"", createdAt:Date.now()});
+   tb.quick = false;
+   if(sc.withSamples){
+     var onSrc = sc.cols.filter(function(c){return c.on;});
+     [0,1].forEach(function(r){
+       var cells = {}; var any = false;
+       onSrc.forEach(function(c, ci){ var v = c._sv ? c._sv[r] : ""; if(v !== "" && v != null){ cells[cols[ci].id] = c.type==="checkbox" ? (v==="✓"||v===true) : v; any = true; } });
+       if(any) tb.rows.push({id:uid(), cells:cells, styles:{}, enteredBy:(me()||{}).name||"", createdAt:Date.now()});
      });
    }
    if(sc.scanImg){
@@ -1365,6 +1650,7 @@ $("excelPicker").addEventListener("change", function(){
        return { id:uid(), name:hname, type:(numeric&&seen)?"number":"text", options:[], formula:null };
      });
      var tb = makeTable(f.name.replace(/\.(xlsx|xls|csv)$/i,""), cols);
+     tb.quick = false;
      aoa.slice(1).forEach(function(line){
        var cells = {}; cols.forEach(function(c,ci){ cells[c.id] = line[ci]==null?"":String(line[ci]); });
        tb.rows.push({id:uid(), cells:cells, styles:{}, enteredBy:(me()||{}).name||"", createdAt:Date.now()});
@@ -1378,6 +1664,7 @@ function quickCreate(){
  var base = "Quick Table", name = base, n = 1;
  while(DB.tables.some(function(x){return x.name===name;})){ n++; name = base+" ("+n+")"; }
  var tb = makeTable(name, tplCols([["Column 1","text"],["Column 2","text"],["Column 3","text"]]));
+ tb.quick = true;
  for(var i=0;i<3;i++) tb.rows.push({id:uid(), cells:{}, styles:{}, enteredBy:(me()||{}).name||"", createdAt:Date.now()});
  DB.tables.unshift(tb); saveDB(true); openTable(tb.id);
 }
@@ -1416,6 +1703,7 @@ var TAB_ICO = {
 };
 function renderTable(){
  var tb = findTable(curTableId); if(!tb){ goHome(); return; }
+ var isQ = isQuick(tb);
  renderHeader();
  var all = visibleRows(tb);
  var pages = Math.max(1, Math.ceil(all.length / pageSize));
@@ -1424,20 +1712,21 @@ function renderTable(){
  var rows = all.slice(start, start+pageSize);
  var h = '';
  if(rowSearchOpen) h += '<div class="search-row open"><input id="rowSearch" type="search" placeholder="'+t("searchRows")+'" value="'+esc(rowSearch)+'"></div>';
- if(!tb.cols.length){ h += '<div class="empty">'+L("কোনো কলাম নেই — কলাম যোগ করুন","No columns — add a column")+'<br><button class="btn btn-pri" id="emptyAddCol" style="margin-top:12px;">+ '+t("addCol")+'</button></div>'; }
+ if(!tb.cols.length){ h += '<div class="empty">'+L("কোনো কলাম নেই","No columns")+(isQ?'<br><button class="btn btn-pri" id="emptyAddCol" style="margin-top:12px;">+ '+t("addCol")+'</button>':'')+'</div>'; }
  else{
   var vcols = tb.cols.filter(function(c){ return c.visible!==false; });
   h += '<div class="grid-wrap"><table class="grid"><thead><tr><th class="sr">'+TAB_ICO.list+'</th>';
   vcols.forEach(function(c){
-   var arrow = sortState && sortState.colId===c.id ? (sortState.dir==="asc"?"▲":"▼") : "▾";
+   var arrow = sortState && sortState.colId===c.id ? (sortState.dir==="asc"?SVG_TRI_UP:SVG_TRI_DN) : SVG_TRI_DN;
    var cs = c.cstyle || {};
    var thStyle = 'min-width:'+Math.round(118*(c.width||1))+'px;max-width:'+Math.round(240*(c.width||1))+'px;'
      + (cs.bg?'background:'+cs.bg+';color:#212121;':'') + (cs.color && !cs.bg?'color:'+cs.color+';':'')
      + (cs.bold?'font-weight:800;':'') + (cs.italic?'font-style:italic;':'') + (cs.align?'text-align:'+cs.align+';':'');
    h += '<th data-colmenu="'+c.id+'" style="'+thStyle+'">'+esc(c.name)+'<span class="th-arrow">'+arrow+'</span></th>';
   });
-  h += '<th class="addcol" id="addColTh" title="'+t("addCol")+'">+</th></tr></thead><tbody>';
-  if(!rows.length){ h += '<tr><td class="sr">–</td><td colspan="'+(vcols.length+1)+'">'+L("কোনো সারি নেই — নিচের + দিয়ে সারি যোগ করুন","No rows — add a row with + below")+'</td></tr>'; }
+  if(isQ) h += '<th class="addcol" id="addColTh" title="'+t("addCol")+'">'+SVG_PLUS+'</th>';
+  h += '</tr></thead><tbody>';
+  if(!rows.length){ h += '<tr><td class="sr">–</td><td colspan="'+(vcols.length+(isQ?1:0))+'">'+L("কোনো সারি নেই — নিচের + দিয়ে সারি যোগ করুন","No rows — add a row with + below")+'</td></tr>'; }
   rows.forEach(function(r, idx){
    h += '<tr><td class="sr" data-sr="'+r.id+'" title="'+L("সারির অপশন","Row options")+'">'+bnNum(start+idx+1)+'</td>';
    vcols.forEach(function(c){
@@ -1451,7 +1740,8 @@ function renderTable(){
      var numeric = (c.type==="number"||c.type==="amount"||c.type==="formula");
      h += '<td class="'+(numeric && !cs.align ?"num":"")+'" style="'+style+'">'+cellHTML(tb,r,c)+'</td>';
    });
-   h += '<td></td></tr>';
+   if(isQ) h += '<td></td>';
+   h += '</tr>';
   });
   h += '</tbody><tfoot><tr><td class="sr">Σ</td>';
   vcols.forEach(function(c){
@@ -1460,11 +1750,12 @@ function renderTable(){
      h += '<td class="num">'+esc(String(Math.round(sum*100)/100))+'</td>';
    } else h += '<td></td>';
   });
-  h += '<td></td></tr></tfoot></table></div>';
-  h += '<button class="addrow-plus" id="addRowBar" aria-label="'+t("addRow")+'">+</button>';
+  if(isQ) h += '<td></td>';
+  h += '</tr></tfoot></table></div>';
+  h += '<button class="addrow-plus" id="addRowBar" aria-label="'+t("addRow")+'">'+SVG_PLUS+'</button>';
  }
  h += '<div class="pagebar"><button class="page-badge" id="pageSizeBtn" title="'+L("পেজে সারির সংখ্যা","Rows per page")+'">'+bnNum(pageSize)+'</button>'
-   + '<div class="pager"><button id="pgPrev" '+(tablePage<=1?"disabled":"")+' aria-label="Previous">‹</button><span class="pnum">'+bnNum(tablePage)+'</span><button id="pgNext" '+(tablePage>=pages?"disabled":"")+' aria-label="Next">›</button></div>'
+   + '<div class="pager"><button id="pgPrev" '+(tablePage<=1?"disabled":"")+' aria-label="Previous">'+SVG_CHEV_L+'</button><span class="pnum">'+bnNum(tablePage)+'</span><button id="pgNext" '+(tablePage>=pages?"disabled":"")+' aria-label="Next">'+SVG_CHEV_R+'</button></div>'
    + '<span style="width:38px;"></span></div>';
  h += '<nav class="tabbar">'
    + '<button id="tabShare">'+TAB_ICO.share+'Share</button>'
@@ -1550,7 +1841,7 @@ function columnMenu(tb, col){
   + '<button id="colSortA">↑ '+L("সর্ট করুন (ছোট → বড়)","Sort Ascending")+'</button>'
   + '<button id="colSortD">↓ '+L("সর্ট করুন (বড় → ছোট)","Sort Descending")+'</button>'
   + '<button id="colFilter">🔍 '+L("এই কলামে ফিল্টার","Filter this Column")+'</button>'
-  + '<button id="colAddAfter">＋ '+L("ডানে নতুন কলাম","Add Column to the Right")+'</button>'
+  + (isQuick(tb) ? '<button id="colAddAfter">＋ '+L("ডানে নতুন কলাম","Add Column to the Right")+'</button>' : '')
   + (isManager() ? '<button id="colDel" class="danger">🗑 '+L("কলাম ডিলিট","Delete Column")+'</button>' : '')
   + '</div>';
  openSheet(h);
@@ -1559,7 +1850,7 @@ function columnMenu(tb, col){
  $("colSortA").onclick = function(){ sortState={colId:col.id, dir:"asc"}; closeSheet(); renderTable(); };
  $("colSortD").onclick = function(){ sortState={colId:col.id, dir:"desc"}; closeSheet(); renderTable(); };
  $("colFilter").onclick = function(){ closeSheet(); filterFocusCol = col.id; view={name:"filter"}; render(); };
- $("colAddAfter").onclick = function(){ closeSheet(); addColumnFlow(tb, tb.cols.indexOf(col)+1); };
+ var caa = $("colAddAfter"); if(caa) caa.onclick = function(){ closeSheet(); addColumnFlow(tb, tb.cols.indexOf(col)+1); };
  var d = $("colDel"); if(d) d.onclick = function(){ confirmSheet(L("কলাম ডিলিট?","Delete column?"), '"'+col.name+'" '+L("কলাম ও তার সব ডাটা মুছে যাবে।","and all its data will be removed."), t("del"), true, function(){
    var idx = tb.cols.indexOf(col);
    tb.cols = tb.cols.filter(function(x){return x.id!==col.id;});
@@ -1587,10 +1878,11 @@ function addColumnFlow(tb, atIndex){
 function columnsSheet(tb){
  var h = '<h3>Columns</h3><div class="menu-list">';
  tb.cols.forEach(function(c){ h += '<button data-colx="'+c.id+'">'+typeIcon(c.type,20)+' '+esc(c.name)+' <span style="margin-left:auto;color:var(--muted);font-size:13px;">'+esc(TYPE_LABEL[c.type]||"")+'</span></button>'; });
- h += '</div><button class="btn btn-pri btn-block" id="csAdd" style="margin-top:14px;">+ '+t("addCol")+'</button>';
+ h += '</div>';
+ if(isQuick(tb)) h += '<button class="btn btn-pri btn-block" id="csAdd" style="margin-top:14px;">+ '+t("addCol")+'</button>';
  openSheet(h);
  document.querySelectorAll("[data-colx]").forEach(function(b){ b.onclick = function(){ var c = tb.cols.find(function(x){return x.id===b.getAttribute("data-colx");}); closeSheet(); if(c) openEditColumn(tb, c); }; });
- $("csAdd").onclick = function(){ closeSheet(); addColumnFlow(tb); };
+ var ca = $("csAdd"); if(ca) ca.onclick = function(){ closeSheet(); addColumnFlow(tb); };
 }
 
 /* ---------------- Share sheet & More menu ---------------- */
@@ -1617,7 +1909,7 @@ function tableMenu(){
  var tb = findTable(curTableId); if(!tb) return;
  var h = '<h3>'+esc(tb.name)+'</h3><p class="sub">🏷 '+esc(tb.folder)+' • '+bnNum(tb.rows.length)+' '+t("rows")+' • '+t("enteredBy")+': '+esc(tb.createdBy||"—")+'</p><div class="menu-list">'
   + '<button id="tmForm">📝 '+t("addViaForm")+'</button>'
-  + '<button id="tmCol">＋ '+t("addCol")+'</button>'
+  + (isQuick(tb) ? '<button id="tmCol">＋ '+t("addCol")+'</button>' : '')
   + '<button id="tmFilter">🔍 '+t("filter")+'</button>'
   + '<button id="tmPdf">📄 Create PDF</button>'
   + '<button id="tmXlsx">📊 '+L("Excel ডাউনলোড","Download Excel")+'</button>'
@@ -1628,7 +1920,7 @@ function tableMenu(){
   + '</div>';
  openSheet(h);
  $("tmForm").onclick = function(){ closeSheet(); startForm(tb, null); };
- $("tmCol").onclick = function(){ closeSheet(); addColumnFlow(tb); };
+ var tc = $("tmCol"); if(tc) tc.onclick = function(){ closeSheet(); addColumnFlow(tb); };
  $("tmFilter").onclick = function(){ closeSheet(); filterFocusCol=null; view={name:"filter"}; render(); };
  $("tmPdf").onclick = function(){ closeSheet(); createPdfDialog(tb); };
  $("tmXlsx").onclick = function(){ closeSheet(); downloadExcel(tb); };
