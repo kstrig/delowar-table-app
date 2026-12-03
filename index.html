@@ -1,0 +1,916 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Delowar Table App — TourBuzz BD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+:root{
+  --blue:#1565c0; --blue-dark:#0d47a1; --blue-light:#e3f0fb; --accent:#f9a825;
+  --bg:#f2f6fb; --surface:#ffffff; --surface2:#eef3f9; --ink:#16283c; --muted:#5b7186;
+  --line:#d7e2ee; --danger:#c62828; --ok:#2e7d32; --chip:#e8f1fb;
+  --shadow:0 6px 24px rgba(13,71,161,.14);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#0d1622; --surface:#16222f; --surface2:#1c2c3e; --ink:#e8f1fa; --muted:#9db4c8;
+    --line:#2b4057; --blue-light:#173a5e; --chip:#1c3249; --shadow:0 6px 24px rgba(0,0,0,.4); color-scheme:dark; }
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{font-family:"Hind Siliguri","Inter",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45;}
+button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:44px;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;font-size:15px;}
+input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-offset:0;border-color:var(--blue);}
+label{font-size:14px;font-weight:600;color:var(--muted);display:block;margin:0 0 5px;}
+.field{margin-bottom:13px;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 18px;border-radius:12px;font-weight:700;font-size:15px;min-height:46px;border:1.5px solid transparent;}
+.btn-pri{background:var(--blue);color:#fff;}
+.btn-pri:active{background:var(--blue-dark);}
+.btn-ghost{background:var(--surface);border-color:var(--line);color:var(--ink);}
+.btn-danger{background:var(--danger);color:#fff;}
+.btn-sm{min-height:38px;padding:6px 13px;font-size:14px;border-radius:10px;}
+.btn-block{width:100%;}
+.icon-btn{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-size:20px;flex:none;}
+.icon-btn:active{background:rgba(255,255,255,.22);}
+svg.ic{width:21px;height:21px;flex:none;}
+/* ---------- Login ---------- */
+#loginView{min-height:100dvh;display:flex;flex-direction:column;background:linear-gradient(160deg,var(--blue-dark),var(--blue) 55%,#1e88e5);}
+.login-hero{color:#fff;padding:52px 24px 8px;text-align:center;}
+.login-hero .logo-badge{width:76px;height:76px;margin:0 auto 14px;background:#fff;border-radius:22px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);}
+.login-hero h1{margin:0;font-size:27px;font-weight:700;}
+.login-hero p{margin:5px 0 0;opacity:.88;font-size:15px;}
+.login-card{background:var(--surface);margin:26px auto 30px;width:min(420px,calc(100% - 32px));border-radius:20px;padding:24px 22px;box-shadow:var(--shadow);}
+.login-card h2{margin:0 0 4px;font-size:20px;}
+.login-card .sub{color:var(--muted);font-size:14px;margin:0 0 16px;}
+.err{background:#fdecea;color:#b71c1c;border-radius:10px;padding:9px 12px;font-size:14px;margin-bottom:12px;display:none;}
+@media (prefers-color-scheme:dark){.err{background:#4a1717;color:#ffb4ab;}}
+/* ---------- App shell ---------- */
+#appView{display:none;min-height:100dvh;flex-direction:column;}
+header.topbar{background:var(--blue);color:#fff;display:flex;align-items:center;gap:4px;padding:8px 10px;position:sticky;top:0;z-index:40;box-shadow:0 2px 10px rgba(13,71,161,.3);}
+header.topbar .ttl{font-weight:700;font-size:18px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:4px;}
+header.topbar .icon-btn{color:#fff;}
+.sync-dot{font-size:11px;background:rgba(255,255,255,.18);border-radius:99px;padding:3px 9px;white-space:nowrap;}
+main.wrap{flex:1;width:100%;max-width:640px;margin:0 auto;padding:16px 14px 110px;}
+@media(min-width:900px){ main.wrap{max-width:1180px;padding:22px 26px 110px;} .table-grid{grid-template-columns:repeat(3,1fr)!important;} }
+.searchbar{display:flex;gap:8px;margin-bottom:14px;}
+.searchbar input{flex:1;}
+.table-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+.tcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 14px;text-align:left;box-shadow:0 2px 8px rgba(13,71,161,.06);display:flex;flex-direction:column;gap:5px;min-height:118px;}
+.tcard .tic{width:42px;height:42px;border-radius:12px;background:var(--blue-light);display:flex;align-items:center;justify-content:center;color:var(--blue);}
+.tcard b{font-size:16.5px;line-height:1.3;}
+.tcard span{color:var(--muted);font-size:13px;}
+.empty{background:var(--surface);border:1.5px dashed var(--line);border-radius:16px;padding:34px 20px;text-align:center;color:var(--muted);}
+.fab{position:fixed;right:18px;bottom:calc(20px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;background:var(--blue);color:#fff;font-size:30px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;z-index:45;}
+.fab:active{background:var(--blue-dark);}
+/* ---------- Table view ---------- */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+.toolbar .btn{flex:1;white-space:nowrap;min-width:fit-content;}
+.grid-scroll{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;}
+table.grid{border-collapse:collapse;min-width:100%;font-size:14.5px;}
+table.grid th,table.grid td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 9px;vertical-align:top;min-width:110px;max-width:230px;}
+table.grid th{background:var(--surface2);font-weight:700;text-align:left;position:relative;}
+table.grid th .th-name{cursor:pointer;display:block;padding-right:16px;}
+table.grid th .th-arrow{position:absolute;right:6px;top:10px;color:var(--muted);font-size:11px;}
+table.grid td.sr,table.grid th.sr{min-width:40px;width:40px;text-align:center;color:var(--muted);font-weight:600;background:var(--surface2);}
+table.grid td.act,table.grid th.act{min-width:46px;width:46px;text-align:center;}
+table.grid tfoot td{background:var(--blue-light);font-weight:700;}
+td .cellval{word-break:break-word;cursor:pointer;min-height:22px;display:block;}
+td img.cellimg{width:64px;height:64px;object-fit:cover;border-radius:8px;display:block;}
+td audio{width:150px;height:34px;}
+.num{text-align:right;font-variant-numeric:tabular-nums;}
+.row-menu-btn{font-size:19px;color:var(--muted);width:36px;height:36px;}
+/* ---------- Modal / sheet ---------- */
+.overlay{position:fixed;inset:0;background:rgba(8,25,45,.55);z-index:60;display:none;align-items:flex-end;justify-content:center;}
+.overlay.open{display:flex;}
+.sheet{background:var(--surface);width:100%;max-width:640px;max-height:92dvh;overflow-y:auto;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));animation:up .22s ease;}
+@media(min-width:700px){.overlay{align-items:center;}.sheet{border-radius:20px;max-height:88dvh;}}
+@keyframes up{from{transform:translateY(26px);opacity:.5;}to{transform:none;opacity:1;}}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none;}}
+.sheet h3{margin:0 0 4px;font-size:19px;}
+.sheet .sub{color:var(--muted);font-size:14px;margin:0 0 14px;}
+.sheet .row2{display:flex;gap:9px;margin-top:16px;}
+.sheet .row2 .btn{flex:1;}
+.menu-list{display:flex;flex-direction:column;}
+.menu-list button{display:flex;align-items:center;gap:12px;padding:13px 8px;font-size:16px;font-weight:600;text-align:left;border-bottom:1px solid var(--line);min-height:52px;}
+.menu-list button:last-child{border-bottom:none;}
+.menu-list button.danger{color:var(--danger);}
+.type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;}
+.type-opt{background:var(--surface2);border:1.5px solid var(--line);border-radius:13px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13.5px;font-weight:600;min-height:78px;justify-content:center;}
+.type-opt.sel{border-color:var(--blue);background:var(--blue-light);color:var(--blue);}
+.type-opt svg{width:23px;height:23px;}
+canvas.pad{width:100%;height:210px;border:1.5px solid var(--line);border-radius:12px;background:#fff;touch-action:none;}
+.chiprow{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0;}
+.chip{background:var(--chip);border-radius:99px;padding:6px 13px;font-size:13.5px;font-weight:600;min-height:36px;display:inline-flex;align-items:center;}
+.chip.on{background:var(--blue);color:#fff;}
+.swatch{width:38px;height:38px;border-radius:10px;border:2px solid var(--line);padding:0;}
+.swatch.on{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-light);}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));background:#20303f;color:#fff;padding:11px 20px;border-radius:99px;font-size:14.5px;font-weight:600;z-index:99;display:none;box-shadow:var(--shadow);max-width:92vw;text-align:center;}
+.userrow{display:flex;align-items:center;gap:11px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 13px;margin-bottom:9px;}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex:none;overflow:hidden;}
+.avatar img{width:100%;height:100%;object-fit:cover;}
+.role-tag{font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;background:var(--blue-light);color:var(--blue);}
+.preview-box{border:1px solid var(--line);border-radius:12px;overflow:auto;max-height:46dvh;background:#fff;color:#16283c;}
+.preview-box table{border-collapse:collapse;width:100%;font-size:13px;}
+.preview-box th,.preview-box td{border:1px solid #cfd8e3;padding:6px 8px;text-align:left;}
+.preview-box th{background:#eef3f9;}
+.kv{display:flex;justify-content:space-between;padding:9px 2px;border-bottom:1px solid var(--line);font-size:15px;}
+.kv b{text-align:right;}
+.hidden{display:none!important;}
+.secttl{font-size:15px;font-weight:700;color:var(--muted);margin:20px 0 9px;}
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<div id="loginView">
+  <div class="login-hero">
+    <div class="logo-badge" aria-hidden="true">
+      <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#1565c0" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10M15 10v10M3 15h18"/></svg>
+    </div>
+    <h1 id="loginCompany">TourBuzz BD</h1>
+    <p data-i18n="tagline">টেবিল নোটস — মোবাইল এক্সেল</p>
+  </div>
+  <form class="login-card" id="loginForm" autocomplete="off">
+    <h2 data-i18n="login">লগইন করুন</h2>
+    <p class="sub" data-i18n="loginSub">আপনার মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে ঢুকুন</p>
+    <div class="err" id="loginErr"></div>
+    <div class="field"><label for="liMobile" data-i18n="mobile">মোবাইল নম্বর</label>
+      <input id="liMobile" inputmode="numeric" placeholder="01XXXXXXXXX" required /></div>
+    <div class="field"><label for="liPass" data-i18n="password">পাসওয়ার্ড</label>
+      <input id="liPass" type="password" placeholder="••••••" required /></div>
+    <button class="btn btn-pri btn-block" type="submit" data-i18n="loginBtn">লগইন</button>
+    <button class="btn btn-ghost btn-block" type="button" id="langBtnLogin" style="margin-top:10px;">English / বাংলা</button>
+  </form>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="appView">
+  <header class="topbar">
+    <button class="icon-btn hidden" id="backBtn" aria-label="Back">←</button>
+    <div class="ttl" id="topTitle">TourBuzz BD</div>
+    <span class="sync-dot" id="syncDot">● অফলাইন</span>
+    <button class="icon-btn" id="langBtn" aria-label="Language" style="font-size:14px;font-weight:700;width:auto;padding:0 8px;">EN</button>
+    <button class="icon-btn" id="menuBtn" aria-label="Menu">⋮</button>
+  </header>
+  <main class="wrap" id="mainWrap"></main>
+  <button class="fab hidden" id="fabBtn" aria-label="Add">+</button>
+</div>
+
+<div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="filePicker" class="hidden" />
+<input type="file" id="importPicker" class="hidden" accept=".json,application/json" />
+
+<script>
+"use strict";
+/* ============================================================
+   Delowar Table App — TourBuzz BD
+   Local-first table app (localStorage) + optional Firebase sync.
+   ============================================================ */
+var LS_KEY = "tn_db_v1", SES_KEY = "tn_session_v1";
+var FB_CONFIG = {apiKey:"AIzaSyAEDOihR1a7-zfh6dHexV0LZcrunJmC5Go",authDomain:"tour-management-cloud.firebaseapp.com",projectId:"tour-management-cloud",storageBucket:"tour-management-cloud.firebasestorage.app",messagingSenderId:"873613361237",appId:"1:873613361237:web:931a511e20a5310e94d4dc"};
+
+var COL_TYPES = [
+ {id:"text",    bn:"লেখা",      en:"Notes",    ic:'<path d="M5 5h14M5 10h14M5 15h8"/>'},
+ {id:"link",    bn:"লিংক",      en:"Link",     ic:'<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 1 0-6-6l-1.5 1.5M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 1 0 6 6L12.5 17.5"/>'},
+ {id:"number",  bn:"সংখ্যা",    en:"Number",   ic:'<path d="M9 5L7 19M17 5l-2 14M4 9h17M3 15h17"/>'},
+ {id:"amount",  bn:"টাকা",      en:"Amount",   ic:'<path d="M12 3v18M16.5 6.5c-.8-1-2.4-1.5-4.5-1.5-2.8 0-4.5 1.3-4.5 3.2 0 4.6 9.3 2.4 9.3 7 0 2-1.9 3.3-4.8 3.3-2.2 0-4-.7-4.9-1.9"/>'},
+ {id:"formula", bn:"ফর্মুলা",   en:"Formula",  ic:'<path d="M17 4H8l6 8-6 8h9"/>'},
+ {id:"date",    bn:"তারিখ",     en:"Date",     ic:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'},
+ {id:"time",    bn:"সময়",      en:"Time",     ic:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'},
+ {id:"select",  bn:"ড্রপডাউন",  en:"Select",   ic:'<path d="M4 6h16M4 12h16M4 18h10"/>'},
+ {id:"checkbox",bn:"চেকবক্স",   en:"Checkbox", ic:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5.5"/>'},
+ {id:"photo",   bn:"ছবি",       en:"Photo",    ic:'<rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M3 17l5-4 4 3 3-2 6 5"/>'},
+ {id:"draw",    bn:"ড্রয়িং",   en:"Draw",     ic:'<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/>'},
+ {id:"audio",   bn:"ভয়েস",     en:"Audio",    ic:'<path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 1 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'},
+ {id:"location",bn:"লোকেশন",    en:"Location", ic:'<path d="M12 21s-7-5.6-7-11a7 7 0 1 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/>'},
+ {id:"phone",   bn:"ফোন",       en:"Phone",    ic:'<path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2z"/>'},
+ {id:"barcode", bn:"বারকোড",    en:"Barcode",  ic:'<path d="M4 5v14M8 5v14M12 5v9M16 5v14M20 5v14"/>'},
+ {id:"sign",    bn:"সই",        en:"Sign",     ic:'<path d="M3 17c3-6 5-9 6.5-9 1.2 0 1 2-.5 4.5C7.6 14.6 6 16 8 16c3 0 9-5 13-5M3 21h18"/>'}
+];
+function typeMeta(id){ for(var i=0;i<COL_TYPES.length;i++) if(COL_TYPES[i].id===id) return COL_TYPES[i]; return COL_TYPES[0]; }
+function typeIcon(id,size){ var m=typeMeta(id); return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:'+(size||21)+'px;height:'+(size||21)+'px;">'+m.ic+'</svg>'; }
+
+var I18N = {
+ bn:{tagline:"টেবিল নোটস — মোবাইল এক্সেল",login:"লগইন করুন",loginSub:"আপনার মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে ঢুকুন",mobile:"মোবাইল নম্বর",password:"পাসওয়ার্ড",loginBtn:"লগইন",myTables:"আমার টেবিল",searchTables:"টেবিল খুঁজুন…",newTable:"নতুন টেবিল",noTables:"এখনো কোনো টেবিল নেই",noTablesSub:"নিচের + বাটনে চাপ দিয়ে প্রথম টেবিল বানান",rows:"সারি",cols:"কলাম",addRow:"সারি যোগ",addViaForm:"ফর্ম দিয়ে যোগ করুন",addCol:"কলাম যোগ",exportBtn:"রিপোর্ট / এক্সপোর্ট",searchRows:"খুঁজুন…",filter:"ফিল্টার",total:"মোট",enteredBy:"এন্ট্রি",save:"সেভ করুন",cancel:"বাতিল",del:"ডিলিট",edit:"এডিট",ok:"ঠিক আছে",settings:"সেটিংস",users:"ইউজার ম্যানেজমেন্ট",logout:"লগআউট",profile:"আমার প্রোফাইল",backup:"ব্যাকআপ (Export / Import)",company:"কোম্পানির নাম",wrongLogin:"মোবাইল নম্বর বা পাসওয়ার্ড ভুল",inactive:"এই অ্যাকাউন্টটি বন্ধ আছে — Owner-এর সাথে যোগাযোগ করুন"},
+ en:{tagline:"Table Notes — Mobile Excel",login:"Sign in",loginSub:"Enter your mobile number and password",mobile:"Mobile number",password:"Password",loginBtn:"Sign In",myTables:"My Tables",searchTables:"Search tables…",newTable:"New Table",noTables:"No tables yet",noTablesSub:"Tap the + button below to create your first table",rows:"rows",cols:"columns",addRow:"Add Row",addViaForm:"Add via Form",addCol:"Add Column",exportBtn:"Report / Export",searchRows:"Search…",filter:"Filter",total:"Total",enteredBy:"By",save:"Save",cancel:"Cancel",del:"Delete",edit:"Edit",ok:"OK",settings:"Settings",users:"User Management",logout:"Log out",profile:"My Profile",backup:"Backup (Export / Import)",company:"Company name",wrongLogin:"Wrong mobile number or password",inactive:"This account is disabled — contact the Owner"}
+};
+var lang = "bn";
+function t(k){ return (I18N[lang] && I18N[lang][k]) || I18N.bn[k] || k; }
+function applyI18n(){ document.querySelectorAll("[data-i18n]").forEach(function(el){ el.textContent = t(el.getAttribute("data-i18n")); }); document.getElementById("langBtn").textContent = lang==="bn" ? "EN" : "বাং"; }
+
+/* ---------------- State ---------------- */
+function uid(){ return "id" + Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function seedDB(){
+ return { v:1, updatedAt:0,
+  settings:{ company:"TourBuzz BD" },
+  users:[{ id:uid(), name:"Delowar Hosain", mobile:"01850599232", password:"2026", role:"Owner", active:true, photo:"" }],
+  tables:[] };
+}
+var DB = null;
+function loadDB(){ try{ var raw = localStorage.getItem(LS_KEY); if(raw){ DB = JSON.parse(raw); if(DB && DB.users) return; } }catch(e){} DB = seedDB(); saveDB(false); }
+var pushTimer = null;
+function saveDB(push){
+ DB.updatedAt = Date.now();
+ try{ localStorage.setItem(LS_KEY, JSON.stringify(DB)); }catch(e){ toast(lang==="bn"?"স্টোরেজ ভরে গেছে — বড় ছবি/অডিও কমান":"Storage full — reduce large photos/audio"); }
+ if(push !== false) schedulePush();
+}
+var session = null;
+try{ session = JSON.parse(localStorage.getItem(SES_KEY) || "null"); }catch(e){}
+function me(){ if(!session || !DB) return null; for(var i=0;i<DB.users.length;i++) if(DB.users[i].id===session.uid) return DB.users[i]; return null; }
+function isOwner(){ var u=me(); return u && u.role==="Owner"; }
+function isManager(){ var u=me(); return u && (u.role==="Owner" || u.role==="Manager"); }
+function canDeleteTable(){ return isOwner(); }
+
+/* ---------------- UI helpers ---------------- */
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function toast(msg){ var el=$("toast"); el.textContent=msg; el.style.display="block"; clearTimeout(el._h); el._h=setTimeout(function(){ el.style.display="none"; },2600); }
+function openSheet(html){ $("sheet").innerHTML = html; $("overlay").classList.add("open"); }
+function closeSheet(){ $("overlay").classList.remove("open"); stopRec(); }
+$("overlay").addEventListener("click", function(e){ if(e.target === $("overlay")) closeSheet(); });
+function confirmSheet(title, msg, okLabel, danger, cb){
+ openSheet('<h3>'+esc(title)+'</h3><p class="sub">'+esc(msg)+'</p><div class="row2"><button class="btn btn-ghost" onclick="closeSheet()">'+t("cancel")+'</button><button class="btn '+(danger?"btn-danger":"btn-pri")+'" id="cfOk">'+esc(okLabel)+'</button></div>');
+ $("cfOk").onclick = function(){ closeSheet(); cb(); };
+}
+window.closeSheet = closeSheet;
+</script>
+<script>
+"use strict";
+/* ---------------- Templates ---------------- */
+function tplCols(defs){ return defs.map(function(d){ return {id:uid(), name:d[0], type:d[1], options:d[2]||[], formula:d[3]||null}; }); }
+var TEMPLATES = [
+ {key:"blank", bn:"ফাঁকা টেবিল", en:"Blank Table", cols:function(){ return tplCols([["নোট","text"],["সংখ্যা","number"]]); }},
+ {key:"guest", bn:"গেস্ট লিস্ট (ট্যুর)", en:"Guest List (Tour)", cols:function(){ return tplCols([["গেস্টের নাম","text"],["মোবাইল","phone"],["সিট নম্বর","text"],["মোট টাকা","amount"],["জমা","amount"],["বাকি","formula",[],{a:3,op:"-",b:4}],["তারিখ","date"],["ঠিকানা","location"]]); }},
+ {key:"expense", bn:"খরচ হিসাব", en:"Expense Tracker", cols:function(){ return tplCols([["খরচের বিবরণ","text"],["তারিখ","date"],["টাকার পরিমাণ","amount"],["ক্যাটাগরি","select",["খাবার","পরিবহন","হোটেল","অন্যান্য"]],["রসিদ ছবি","photo"]]); }},
+ {key:"collection", bn:"কালেকশন হিসাব", en:"Collection Sheet", cols:function(){ return tplCols([["নাম","text"],["মোবাইল","phone"],["মোট","amount"],["জমা","amount"],["বাকি","formula",[],{a:2,op:"-",b:3}],["পেমেন্ট হয়েছে","checkbox"],["সই","sign"]]); }},
+ {key:"tourlist", bn:"ট্যুর লিস্ট", en:"Tour List", cols:function(){ return tplCols([["ট্যুরের নাম","text"],["তারিখ","date"],["যাত্রী সংখ্যা","number"],["প্রতি সিট ভাড়া","amount"],["মোট আয়","formula",[],{a:2,op:"*",b:3}],["নোট","text"]]); }}
+];
+function makeTable(name, cols){ return { id:uid(), name:name, cols:cols, rows:[], createdBy:(me()||{}).name||"", createdAt:Date.now() }; }
+function findTable(id){ for(var i=0;i<DB.tables.length;i++) if(DB.tables[i].id===id) return DB.tables[i]; return null; }
+
+/* ---------------- Navigation state ---------------- */
+var view = { name:"list" };           // list | table
+var curTableId = null;
+var rowSearch = "", sortState = null, filterState = {}; // filterState: colId -> value
+
+/* ---------------- Table list ---------------- */
+function render(){
+ var u = me(); if(!u) return;
+ $("topTitle").textContent = view.name==="list" ? (DB.settings.company || "TourBuzz BD") : (findTable(curTableId)||{}).name || "";
+ $("backBtn").classList.toggle("hidden", view.name==="list");
+ $("fabBtn").classList.toggle("hidden", !(view.name==="list" || view.name==="table"));
+ if(view.name==="list") renderList(); else renderTable();
+ applyI18n();
+}
+function renderList(){
+ var q = (renderList._q||"").toLowerCase();
+ var list = DB.tables.filter(function(tb){ return !q || tb.name.toLowerCase().indexOf(q)>-1; });
+ var h = '<div class="searchbar"><input id="tblSearch" type="search" placeholder="'+t("searchTables")+'" value="'+esc(renderList._q||"")+'"></div>';
+ h += '<h2 style="margin:2px 0 12px;font-size:20px;">'+t("myTables")+' ('+bnNum(DB.tables.length)+')</h2>';
+ if(!DB.tables.length){ h += '<div class="empty"><div style="font-size:38px;margin-bottom:8px;">🗂️</div><b>'+t("noTables")+'</b><br>'+t("noTablesSub")+'</div>'; }
+ else if(!list.length){ h += '<div class="empty">'+ (lang==="bn"?"কিছু পাওয়া যায়নি":"Nothing found") +'</div>'; }
+ else{
+  h += '<div class="table-grid">';
+  list.forEach(function(tb){
+   h += '<button class="tcard" data-open="'+tb.id+'"><span class="tic">'+typeIcon("text",22)+'</span><b>'+esc(tb.name)+'</b><span>'+bnNum(tb.rows.length)+' '+t("rows")+' • '+bnNum(tb.cols.length)+' '+t("cols")+'</span></button>';
+  });
+  h += '</div>';
+ }
+ $("mainWrap").innerHTML = h;
+ var s = $("tblSearch");
+ s.addEventListener("input", function(){ renderList._q = s.value; var pos = s.selectionStart; renderList(); var n=$("tblSearch"); n.focus(); try{n.setSelectionRange(pos,pos);}catch(e){} });
+ document.querySelectorAll("[data-open]").forEach(function(b){ b.addEventListener("click", function(){ curTableId = b.getAttribute("data-open"); view={name:"table"}; rowSearch=""; sortState=null; filterState={}; render(); window.scrollTo(0,0); }); });
+}
+function bnNum(n){ if(lang!=="bn") return String(n); return String(n).replace(/\d/g, function(d){ return "০১২৩৪৫৬৭৮৯"[+d]; }); }
+
+/* ---------------- New table / templates ---------------- */
+function newTableSheet(){
+ var h = '<h3>'+t("newTable")+'</h3><p class="sub">'+(lang==="bn"?"টেমপ্লেট বেছে নিন অথবা ফাঁকা টেবিল বানান — কোনো লিমিট নেই, সব ফিচার ফ্রি":"Pick a template or start blank — no limits, all features free")+'</p><div class="menu-list">';
+ TEMPLATES.forEach(function(tp,i){
+  h += '<button data-tpl="'+i+'"><span style="color:var(--blue)">'+typeIcon(i===0?"text":i===1?"phone":i===2?"amount":i===3?"checkbox":"date",22)+'</span>'+esc(lang==="bn"?tp.bn:tp.en)+'</button>';
+ });
+ h += '</div>';
+ openSheet(h);
+ document.querySelectorAll("[data-tpl]").forEach(function(b){ b.addEventListener("click", function(){
+   var tp = TEMPLATES[+b.getAttribute("data-tpl")];
+   nameTableSheet(lang==="bn"?tp.bn:tp.en, tp.cols());
+ }); });
+}
+function nameTableSheet(defName, cols){
+ openSheet('<h3>'+t("newTable")+'</h3><div class="field" style="margin-top:12px;"><label>'+(lang==="bn"?"টেবিলের নাম":"Table name")+'</label><input id="ntName" value="'+esc(defName)+'"></div><div class="row2"><button class="btn btn-ghost" onclick="closeSheet()">'+t("cancel")+'</button><button class="btn btn-pri" id="ntCreate">'+(lang==="bn"?"তৈরি করুন":"Create")+'</button></div>');
+ $("ntCreate").onclick = function(){
+   var name = $("ntName").value.trim(); if(!name){ toast(lang==="bn"?"নাম দিন":"Enter a name"); return; }
+   var tb = makeTable(name, cols); DB.tables.unshift(tb); saveDB(true); closeSheet();
+   curTableId = tb.id; view = {name:"table"}; render(); toast(lang==="bn"?"টেবিল তৈরি হয়েছে ✓":"Table created ✓");
+ };
+ setTimeout(function(){ var i=$("ntName"); if(i){ i.focus(); i.select(); } },80);
+}
+</script>
+<script>
+"use strict";
+/* ---------------- Formula ---------------- */
+function numVal(v){ var n = parseFloat(String(v==null?"":v).replace(/[^0-9.\-]/g,"")); return isNaN(n)?0:n; }
+function formulaVal(tb, row, col){
+ var f = col.formula; if(!f) return "";
+ var a = tb.cols[f.a], b = tb.cols[f.b]; if(!a||!b) return "";
+ var av = a.type==="formula" ? numVal(formulaVal(tb,row,a)) : numVal(row.cells[a.id]);
+ var bv = b.type==="formula" ? numVal(formulaVal(tb,row,b)) : numVal(row.cells[b.id]);
+ var r = 0;
+ if(f.op==="+") r = av+bv; else if(f.op==="-") r = av-bv; else if(f.op==="*") r = av*bv; else if(f.op==="/") r = bv===0?0:av/bv;
+ return Math.round(r*100)/100;
+}
+function cellRaw(tb, row, col){ return col.type==="formula" ? formulaVal(tb,row,col) : row.cells[col.id]; }
+function cellText(tb, row, col){
+ var v = cellRaw(tb,row,col);
+ if(col.type==="checkbox") return v ? "✓" : "";
+ if(col.type==="photo"||col.type==="draw"||col.type==="sign"||col.type==="audio") return v ? "[media]" : "";
+ return v==null ? "" : String(v);
+}
+
+/* ---------------- Table view ---------------- */
+function visibleRows(tb){
+ var rows = tb.rows.slice();
+ if(rowSearch){ var q = rowSearch.toLowerCase(); rows = rows.filter(function(r){ return tb.cols.some(function(c){ return cellText(tb,r,c).toLowerCase().indexOf(q)>-1; }) || (r.enteredBy||"").toLowerCase().indexOf(q)>-1; }); }
+ Object.keys(filterState).forEach(function(cid){ var fv = filterState[cid]; if(fv===""||fv==null) return;
+   var col = tb.cols.find(function(c){return c.id===cid;}); if(!col) return;
+   rows = rows.filter(function(r){ var v = cellText(tb,r,col); return col.type==="checkbox" ? String(!!r.cells[cid])===fv : v.toLowerCase().indexOf(String(fv).toLowerCase())>-1; });
+ });
+ if(sortState){ var sc = tb.cols.find(function(c){return c.id===sortState.colId;});
+   if(sc){ rows.sort(function(r1,r2){ var a=cellRaw(tb,r1,sc), b=cellRaw(tb,r2,sc);
+     var na=numVal(a), nb=numVal(b); var cmp;
+     if((sc.type==="number"||sc.type==="amount"||sc.type==="formula") && String(a)!=="" && String(b)!=="") cmp = na-nb;
+     else cmp = String(a==null?"":a).localeCompare(String(b==null?"":b));
+     return sortState.dir==="desc" ? -cmp : cmp; }); }
+ }
+ return rows;
+}
+function renderTable(){
+ var tb = findTable(curTableId); if(!tb){ view={name:"list"}; renderList(); return; }
+ var rows = visibleRows(tb);
+ var h = '';
+ h += '<div class="searchbar"><input id="rowSearch" type="search" placeholder="'+t("searchRows")+'" value="'+esc(rowSearch)+'">'
+    + '<button class="btn btn-ghost btn-sm" id="filterBtn" style="flex:none;">'+t("filter")+'</button></div>';
+ h += '<div class="toolbar">'
+    + '<button class="btn btn-pri" id="addRowBtn">+ '+t("addRow")+'</button>'
+    + '<button class="btn btn-ghost" id="formAddBtn">📝 '+t("addViaForm")+'</button>'
+    + '<button class="btn btn-ghost" id="addColBtn">+ '+t("addCol")+'</button>'
+    + '<button class="btn btn-ghost" id="exportBtn">⬇ '+t("exportBtn")+'</button></div>';
+ if(!tb.cols.length){ h += '<div class="empty">'+(lang==="bn"?"কোনো কলাম নেই — কলাম যোগ করুন":"No columns — add a column")+'</div>'; }
+ else{
+  h += '<div class="grid-scroll"><table class="grid"><thead><tr><th class="sr">Sr</th>';
+  tb.cols.forEach(function(c){
+   var arrow = sortState && sortState.colId===c.id ? (sortState.dir==="asc"?"▲":"▼") : "▾";
+   h += '<th><span class="th-name" data-colmenu="'+c.id+'">'+esc(c.name)+' <span style="color:var(--blue);font-size:12px;">'+esc(lang==="bn"?typeMeta(c.type).bn:typeMeta(c.type).en)+'</span></span><span class="th-arrow" data-sort="'+c.id+'">'+arrow+'</span></th>';
+  });
+  h += '<th class="act"></th></tr></thead><tbody>';
+  if(!rows.length){ h += '<tr><td class="sr">–</td><td colspan="'+tb.cols.length+'">'+(lang==="bn"?"কোনো সারি নেই — সারি যোগ করুন":"No rows — add a row")+'</td><td class="act"></td></tr>'; }
+  rows.forEach(function(r, idx){
+   h += '<tr><td class="sr">'+bnNum(idx+1)+'</td>';
+   tb.cols.forEach(function(c){
+     var st = (r.styles && r.styles[c.id]) || {};
+     var style = (st.bold?'font-weight:700;':'') + (st.bg?'background:'+st.bg+';':'');
+     var numeric = (c.type==="number"||c.type==="amount"||c.type==="formula");
+     h += '<td class="'+(numeric?"num":"")+'" style="'+style+'">'+cellHTML(tb,r,c)+'</td>';
+   });
+   h += '<td class="act"><button class="row-menu-btn" data-rowmenu="'+r.id+'" aria-label="Row menu">⋮</button></td></tr>';
+  });
+  h += '</tbody><tfoot><tr><td class="sr">Σ</td>';
+  tb.cols.forEach(function(c){
+   if(c.type==="number"||c.type==="amount"||c.type==="formula"){
+     var sum = tb.rows.reduce(function(s,r){ return s + numVal(cellRaw(tb,r,c)); },0);
+     h += '<td class="num">'+esc(String(Math.round(sum*100)/100))+'</td>';
+   } else h += '<td></td>';
+  });
+  h += '<td class="act"></td></tr></tfoot></table></div>';
+  h += '<p style="color:var(--muted);font-size:13px;margin:10px 2px 0;">'+t("total")+': '+bnNum(rows.length)+' '+t("rows")+' • '+(lang==="bn"?"সেলে চাপ দিলে এডিট হবে; কলামের নামে চাপ দিলে কলাম অপশন":"Tap a cell to edit; tap a column name for column options")+'</p>';
+ }
+ $("mainWrap").innerHTML = h;
+ var rs = $("rowSearch");
+ rs.addEventListener("input", function(){ rowSearch = rs.value; var pos = rs.selectionStart; renderTable(); var n=$("rowSearch"); n.focus(); try{n.setSelectionRange(pos,pos);}catch(e){} });
+ $("addRowBtn").onclick = function(){ addRow(tb); };
+ $("formAddBtn").onclick = function(){ formSheet(tb, null); };
+ $("addColBtn").onclick = function(){ colSheet(tb, null); };
+ $("exportBtn").onclick = function(){ exportSheet(tb); };
+ $("filterBtn").onclick = function(){ filterSheet(tb); };
+ document.querySelectorAll("[data-colmenu]").forEach(function(el){ el.addEventListener("click", function(){ var c = tb.cols.find(function(x){return x.id===el.getAttribute("data-colmenu");}); if(c) colSheet(tb, c); }); });
+ document.querySelectorAll("[data-sort]").forEach(function(el){ el.addEventListener("click", function(e){ e.stopPropagation(); var cid = el.getAttribute("data-sort");
+   if(sortState && sortState.colId===cid) sortState.dir = sortState.dir==="asc"?"desc":"asc"; else sortState = {colId:cid, dir:"asc"}; renderTable(); }); });
+ document.querySelectorAll("[data-rowmenu]").forEach(function(b){ b.addEventListener("click", function(){ var r = tb.rows.find(function(x){return x.id===b.getAttribute("data-rowmenu");}); if(r) rowMenu(tb, r); }); });
+ document.querySelectorAll("[data-cell]").forEach(function(el){ el.addEventListener("click", function(){
+   var parts = el.getAttribute("data-cell").split("|"); var r = tb.rows.find(function(x){return x.id===parts[0];}); var c = tb.cols.find(function(x){return x.id===parts[1];});
+   if(r && c) cellTap(tb, r, c, el);
+ }); });
+}
+function cellHTML(tb, r, c){
+ var v = r.cells[c.id];
+ var sty = (r.styles && r.styles[c.id] && r.styles[c.id].bold) ? ' style="font-weight:700"' : '';
+ if(c.type==="checkbox") return '<span class="cellval" data-cell="'+r.id+'|'+c.id+'"'+sty+'>'+(v?'<span style="color:var(--ok);font-size:19px;">✓</span>':'<span style="color:var(--muted)">☐</span>')+'</span>';
+ if(c.type==="photo"||c.type==="draw"||c.type==="sign"){
+   if(v) return '<span class="cellval" data-cell="'+r.id+'|'+c.id+'"><img class="cellimg" src="'+v+'" alt=""></span>';
+   return '<span class="cellval" data-cell="'+r.id+'|'+c.id+'" style="color:var(--muted)">+ '+(lang==="bn"?typeMeta(c.type).bn:typeMeta(c.type).en)+'</span>';
+ }
+ if(c.type==="audio"){
+   if(v) return '<span style="display:flex;align-items:center;gap:6px;"><audio controls src="'+v+'"></audio><button class="row-menu-btn" data-cell="'+r.id+'|'+c.id+'">✎</button></span>';
+   return '<span class="cellval" data-cell="'+r.id+'|'+c.id+'" style="color:var(--muted)">🎙 '+(lang==="bn"?"রেকর্ড করুন":"Record")+'</span>';
+ }
+ if(c.type==="formula") return '<span class="cellval"'+sty+'>'+esc(String(formulaVal(tb,r,c)))+'</span>';
+ if(c.type==="link" && v) return '<span class="cellval" data-cell="'+r.id+'|'+c.id+'"'+sty+'><a href="'+esc(v)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+esc(v)+'</a></span>';
+ return '<span class="cellval" data-cell="'+r.id+'|'+c.id+'"'+sty+'>'+esc(v==null?"":String(v))+'</span>';
+}
+function addRow(tb){
+ var u = me(); var r = { id:uid(), cells:{}, styles:{}, enteredBy:u?u.name:"", createdAt:Date.now() };
+ tb.rows.push(r); saveDB(true); renderTable();
+ toast(lang==="bn"?"নতুন সারি যোগ হয়েছে — সেলে চাপ দিয়ে লিখুন":"Row added — tap a cell to type");
+}
+
+/* ---------------- Cell editing ---------------- */
+function setCell(tb, r, c, val){ r.cells[c.id] = val; r.updatedBy = (me()||{}).name||""; r.updatedAt = Date.now(); saveDB(true); }
+function cellTap(tb, r, c){
+ if(c.type==="formula"){ toast(lang==="bn"?"ফর্মুলা কলাম অটো হিসাব হয়":"Formula columns calculate automatically"); return; }
+ if(c.type==="checkbox"){ setCell(tb,r,c, !r.cells[c.id]); renderTable(); return; }
+ if(c.type==="photo"){ pickImage(function(durl){ setCell(tb,r,c,durl); renderTable(); }); return; }
+ if(c.type==="draw"){ drawSheet(tb, r.cells[c.id]||"", function(durl){ setCell(tb,r,c,durl); renderTable(); }); return; }
+ if(c.type==="sign"){ drawSheet(tb, r.cells[c.id]||"", function(durl){ setCell(tb,r,c,durl); renderTable(); }, true); return; }
+ if(c.type==="audio"){ audioSheet(tb, r.cells[c.id]||"", function(durl){ setCell(tb,r,c,durl); renderTable(); }); return; }
+ if(c.type==="select"){ selectSheet(c, r.cells[c.id]||"", function(v){ setCell(tb,r,c,v); renderTable(); }); return; }
+ // text-like inline edit sheet
+ var inputType = (c.type==="number"||c.type==="amount") ? "number" : c.type==="date" ? "date" : c.type==="time" ? "time" : c.type==="phone" ? "tel" : "text";
+ var cur = r.cells[c.id]==null?"":String(r.cells[c.id]);
+ var h = '<h3>'+esc(c.name)+'</h3><p class="sub">'+esc(lang==="bn"?typeMeta(c.type).bn:typeMeta(c.type).en)+' • '+t("enteredBy")+': '+esc(r.enteredBy||"—")+'</p>'
+   + '<div class="field"><input id="ceVal" type="'+inputType+'" value="'+esc(cur)+'" '+(inputType==="number"?'step="any"':'')+'></div>'
+   + styleEditorHTML(r, c)
+   + '<div class="row2"><button class="btn btn-ghost" id="ceClear">'+(lang==="bn"?"মুছুন":"Clear")+'</button><button class="btn btn-pri" id="ceSave">'+t("save")+'</button></div>';
+ openSheet(h);
+ setTimeout(function(){ var i=$("ceVal"); if(i) i.focus(); },80);
+ $("ceSave").onclick = function(){ setCell(tb,r,c,$("ceVal").value); saveStyleFromSheet(r,c); closeSheet(); renderTable(); };
+ $("ceClear").onclick = function(){ setCell(tb,r,c,""); closeSheet(); renderTable(); };
+ bindStyleEditor(r,c);
+}
+var STYLE_COLORS = ["", "#fff9c4", "#c8e6c9", "#bbdefb", "#f8bbd0", "#ffe0b2", "#e1bee7"];
+function styleEditorHTML(r, c){
+ var st = (r.styles && r.styles[c.id]) || {};
+ var h = '<div class="field"><label>'+(lang==="bn"?"সেলের স্টাইল":"Cell style")+'</label><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">'
+   + '<button type="button" class="chip'+(st.bold?" on":"")+'" id="stBold"><b>B</b> '+(lang==="bn"?"বোল্ড":"Bold")+'</button>';
+ STYLE_COLORS.forEach(function(col){ h += '<button type="button" class="swatch'+(st.bg===col?" on":"")+'" data-bg="'+col+'" style="background:'+(col||"var(--surface)")+'" aria-label="color"></button>'; });
+ return h + '</div></div>';
+}
+function bindStyleEditor(r, c){
+ r.styles = r.styles || {}; var st = r.styles[c.id] = r.styles[c.id] || {};
+ var b = $("stBold"); if(b) b.onclick = function(){ st.bold = !st.bold; b.classList.toggle("on", !!st.bold); };
+ document.querySelectorAll("[data-bg]").forEach(function(sw){ sw.onclick = function(){ st.bg = sw.getAttribute("data-bg"); document.querySelectorAll("[data-bg]").forEach(function(x){x.classList.remove("on");}); sw.classList.add("on"); }; });
+}
+function saveStyleFromSheet(r,c){ saveDB(true); }
+
+/* ---------------- Column sheet (add / edit) ---------------- */
+function colSheet(tb, col){
+ var isNew = !col;
+ col = col || { id:uid(), name:"", type:"text", options:[], formula:null };
+ var selType = col.type;
+ var h = '<h3>'+(isNew? t("addCol") : (lang==="bn"?"কলাম এডিট":"Edit Column"))+'</h3>'
+  + '<div class="field" style="margin-top:12px;"><label>'+(lang==="bn"?"কলামের নাম":"Column name")+'</label><input id="colName" value="'+esc(col.name)+'"></div>'
+  + '<div class="field"><label>'+(lang==="bn"?"কলামের টাইপ":"Column type")+'</label><div class="type-grid" id="typeGrid">';
+ COL_TYPES.forEach(function(m){ h += '<button type="button" class="type-opt'+(selType===m.id?" sel":"")+'" data-ctype="'+m.id+'">'+typeIcon(m.id,23)+esc(lang==="bn"?m.bn:m.en)+'</button>'; });
+ h += '</div></div>'
+  + '<div class="field hidden" id="optWrap"><label>'+(lang==="bn"?"অপশন (কমা দিয়ে আলাদা করুন)":"Options (comma separated)")+'</label><input id="colOpts" value="'+esc((col.options||[]).join(", "))+'"></div>'
+  + '<div class="field hidden" id="fWrap"><label>'+(lang==="bn"?"ফর্মুলা: প্রথম কলাম, হিসাব, দ্বিতীয় কলাম":"Formula: first column, operation, second column")+'</label>'
+  + '<div style="display:flex;gap:7px;"><select id="fA"></select><select id="fOp"><option>+</option><option>-</option><option>*</option><option>/</option></select><select id="fB"></select></div></div>'
+  + '<div class="row2"><button class="btn btn-ghost" onclick="closeSheet()">'+t("cancel")+'</button><button class="btn btn-pri" id="colSave">'+t("save")+'</button></div>'
+  + (!isNew ? '<button class="btn btn-danger btn-block" id="colDel" style="margin-top:10px;">'+(lang==="bn"?"কলাম ডিলিট":"Delete Column")+'</button>' : '');
+ openSheet(h);
+ function fillFormulaSelects(){
+   var nums = tb.cols.filter(function(x){ return x.id!==col.id && (x.type==="number"||x.type==="amount"||x.type==="formula"); });
+   var opts = nums.map(function(x,i){ return '<option value="'+tb.cols.indexOf(x)+'">'+esc(x.name)+'</option>'; }).join("");
+   $("fA").innerHTML = opts; $("fB").innerHTML = opts;
+   if(col.formula){ $("fA").value = col.formula.a; $("fB").value = col.formula.b; $("fOp").value = col.formula.op; }
+ }
+ function syncWraps(){ $("optWrap").classList.toggle("hidden", selType!=="select"); var isF = selType==="formula"; $("fWrap").classList.toggle("hidden", !isF); if(isF) fillFormulaSelects(); }
+ syncWraps();
+ document.querySelectorAll("[data-ctype]").forEach(function(b){ b.onclick = function(){ selType = b.getAttribute("data-ctype"); document.querySelectorAll("[data-ctype]").forEach(function(x){x.classList.remove("sel");}); b.classList.add("sel"); syncWraps(); }; });
+ $("colSave").onclick = function(){
+   var name = $("colName").value.trim(); if(!name){ toast(lang==="bn"?"কলামের নাম দিন":"Enter column name"); return; }
+   col.name = name; col.type = selType;
+   if(selType==="select") col.options = $("colOpts").value.split(",").map(function(s){return s.trim();}).filter(Boolean);
+   if(selType==="formula"){ var fa=$("fA").value, fb=$("fB").value; if(fa===""||fb===""){ toast(lang==="bn"?"আগে সংখ্যা/টাকার কলাম বানান":"Create a Number/Amount column first"); return; } col.formula = {a:+fa, op:$("fOp").value, b:+fb}; }
+   if(isNew) tb.cols.push(col);
+   saveDB(true); closeSheet(); renderTable(); toast(lang==="bn"?"সেভ হয়েছে ✓":"Saved ✓");
+ };
+ if(!isNew){ $("colDel").onclick = function(){
+   if(!isManager()){ toast(lang==="bn"?"শুধু Owner/Manager কলাম ডিলিট করতে পারবেন":"Only Owner/Manager can delete columns"); return; }
+   confirmSheet(lang==="bn"?"কলাম ডিলিট?":"Delete column?", '"'+col.name+'" '+(lang==="bn"?"কলাম ও তার সব ডাটা মুছে যাবে।":"and all its data will be removed."), t("del"), true, function(){
+     tb.cols = tb.cols.filter(function(x){return x.id!==col.id;});
+     tb.rows.forEach(function(r){ delete r.cells[col.id]; if(r.styles) delete r.styles[col.id]; });
+     saveDB(true); renderTable();
+   });
+ }; }
+}
+
+/* ---------------- Row menu ---------------- */
+function rowMenu(tb, r){
+ var canDel = isManager();
+ var h = '<h3>'+(lang==="bn"?"সারি":"Row")+'</h3><p class="sub">'+t("enteredBy")+': '+esc(r.enteredBy||"—")+(r.updatedBy? ' • '+(lang==="bn"?"আপডেট":"Updated")+': '+esc(r.updatedBy):'')+'</p><div class="menu-list">'
+  + '<button id="rmEdit">✎ '+(lang==="bn"?"ফর্ম দিয়ে এডিট":"Edit via Form")+'</button>'
+  + '<button id="rmDup">⧉ '+(lang==="bn"?"কপি করুন":"Duplicate")+'</button>'
+  + (canDel ? '<button id="rmDel" class="danger">🗑 '+t("del")+'</button>' : '')
+  + '</div>';
+ openSheet(h);
+ $("rmEdit").onclick = function(){ formSheet(tb, r); };
+ $("rmDup").onclick = function(){ var u=me(); var copy = {id:uid(), cells:JSON.parse(JSON.stringify(r.cells)), styles:JSON.parse(JSON.stringify(r.styles||{})), enteredBy:u?u.name:"", createdAt:Date.now()}; tb.rows.push(copy); saveDB(true); closeSheet(); renderTable(); };
+ if(canDel) $("rmDel").onclick = function(){ confirmSheet(lang==="bn"?"সারি ডিলিট?":"Delete row?", lang==="bn"?"এই সারির সব ডাটা মুছে যাবে।":"All data in this row will be removed.", t("del"), true, function(){ tb.rows = tb.rows.filter(function(x){return x.id!==r.id;}); saveDB(true); renderTable(); }); };
+}
+
+/* ---------------- Filter ---------------- */
+function filterSheet(tb){
+ var h = '<h3>'+t("filter")+'</h3><p class="sub">'+(lang==="bn"?"কলাম অনুযায়ী ফিল্টার করুন (খালি রাখলে সব দেখাবে)":"Filter by column (leave empty to show all)")+'</p>';
+ tb.cols.forEach(function(c){
+   if(c.type==="photo"||c.type==="draw"||c.type==="sign"||c.type==="audio"||c.type==="formula") return;
+   var cur = filterState[c.id]||"";
+   if(c.type==="checkbox") h += '<div class="field"><label>'+esc(c.name)+'</label><select id="flt_'+c.id+'"><option value="">'+(lang==="bn"?"সব":"All")+'</option><option value="true"'+(cur==="true"?" selected":"")+'>✓</option><option value="false"'+(cur==="false"?" selected":"")+'>☐</option></select></div>';
+   else if(c.type==="select") h += '<div class="field"><label>'+esc(c.name)+'</label><select id="flt_'+c.id+'"><option value="">'+(lang==="bn"?"সব":"All")+'</option>'+(c.options||[]).map(function(o){return '<option'+(cur===o?" selected":"")+'>'+esc(o)+'</option>';}).join("")+'</select></div>';
+   else h += '<div class="field"><label>'+esc(c.name)+'</label><input id="flt_'+c.id+'" value="'+esc(cur)+'"></div>';
+ });
+ h += '<div class="row2"><button class="btn btn-ghost" id="fltClear">'+(lang==="bn"?"সব মুছুন":"Clear all")+'</button><button class="btn btn-pri" id="fltApply">'+t("ok")+'</button></div>';
+ openSheet(h);
+ $("fltApply").onclick = function(){ tb.cols.forEach(function(c){ var el=$("flt_"+c.id); if(el) filterState[c.id]=el.value; }); closeSheet(); renderTable(); };
+ $("fltClear").onclick = function(){ filterState={}; closeSheet(); renderTable(); };
+}
+
+/* ---------------- Media helpers ---------------- */
+function pickImage(cb){
+ var fp = $("filePicker"); fp.type="file"; fp.accept="image/*"; fp.value="";
+ fp.onchange = function(){
+   var f = fp.files[0]; if(!f) return;
+   var img = new Image(); var url = URL.createObjectURL(f);
+   img.onload = function(){
+     var max = 640, sc = Math.min(1, max/Math.max(img.width,img.height));
+     var cv = document.createElement("canvas"); cv.width = Math.round(img.width*sc); cv.height = Math.round(img.height*sc);
+     cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+     URL.revokeObjectURL(url); cb(cv.toDataURL("image/jpeg",0.72));
+   };
+   img.onerror = function(){ URL.revokeObjectURL(url); toast("⚠"); };
+   img.src = url;
+ };
+ fp.click();
+}
+function drawSheet(tb, existing, cb, isSign){
+ openSheet('<h3>'+(isSign? (lang==="bn"?"সই করুন":"Sign") : (lang==="bn"?"আঁকুন":"Draw"))+'</h3>'
+  + (existing && !isSign ? '<div class="field"><label>'+(lang==="bn"?"আগের ছবি (এর উপর আঁকতে পারবেন)":"Existing image (draw over it)")+'</label></div>' : '')
+  + '<canvas class="pad" id="drawCv" width="640" height="420"></canvas>'
+  + '<div class="row2"><button class="btn btn-ghost" id="drClear">'+(lang==="bn"?"মুছুন":"Clear")+'</button><button class="btn btn-ghost" onclick="closeSheet()">'+t("cancel")+'</button><button class="btn btn-pri" id="drSave">'+t("save")+'</button></div>');
+ var cv = $("drawCv"), ctx = cv.getContext("2d");
+ ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,cv.width,cv.height);
+ if(existing){ var im = new Image(); im.onload = function(){ ctx.drawImage(im,0,0,cv.width,cv.height); }; im.src = existing; }
+ ctx.strokeStyle = "#16283c"; ctx.lineWidth = 3.2; ctx.lineCap = "round"; ctx.lineJoin = "round";
+ var drawing = false, last = null;
+ function pos(e){ var r = cv.getBoundingClientRect(); var p = e.touches ? e.touches[0] : e; return { x:(p.clientX-r.left)*cv.width/r.width, y:(p.clientY-r.top)*cv.height/r.height }; }
+ function start(e){ drawing = true; last = pos(e); e.preventDefault(); }
+ function move(e){ if(!drawing) return; var p = pos(e); ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); ctx.stroke(); last = p; e.preventDefault(); }
+ function end(){ drawing = false; }
+ cv.addEventListener("pointerdown", start); cv.addEventListener("pointermove", move); window.addEventListener("pointerup", end);
+ cv.addEventListener("touchstart", start, {passive:false}); cv.addEventListener("touchmove", move, {passive:false}); cv.addEventListener("touchend", end);
+ $("drClear").onclick = function(){ ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,cv.width,cv.height); };
+ $("drSave").onclick = function(){ var d = cv.toDataURL("image/jpeg",0.75); closeSheet(); cb(d); };
+}
+var mediaRec = null, recChunks = [], recStream = null;
+function stopRec(){ if(mediaRec && mediaRec.state!=="inactive"){ try{mediaRec.stop();}catch(e){} } if(recStream){ recStream.getTracks().forEach(function(tr){tr.stop();}); recStream=null; } }
+function audioSheet(tb, existing, cb){
+ openSheet('<h3>'+(lang==="bn"?"ভয়েস রেকর্ড":"Voice Record")+'</h3>'
+  + (existing ? '<div class="field"><label>'+(lang==="bn"?"আগের রেকর্ডিং":"Current recording")+'</label><audio controls src="'+existing+'" style="width:100%"></audio></div>' : '')
+  + '<p class="sub" id="recStatus">'+(lang==="bn"?"রেকর্ড বাটনে চাপ দিয়ে কথা বলুন":"Tap record and speak")+'</p>'
+  + '<button class="btn btn-danger btn-block" id="recBtn">🎙 '+(lang==="bn"?"রেকর্ড শুরু":"Start Recording")+'</button>'
+  + '<div class="row2"><button class="btn btn-ghost" onclick="closeSheet()">'+t("cancel")+'</button>'+(existing?'<button class="btn btn-ghost" id="auClear">'+(lang==="bn"?"মুছুন":"Clear")+'</button>':'')+'</div>');
+ if(existing) $("auClear").onclick = function(){ closeSheet(); cb(""); };
+ $("recBtn").onclick = function(){
+   if(mediaRec && mediaRec.state==="recording"){ stopRec(); return; }
+   if(!navigator.mediaDevices || !window.MediaRecorder){ toast(lang==="bn"?"এই ব্রাউজারে রেকর্ড সাপোর্ট নেই":"Recording not supported in this browser"); return; }
+   navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+     recStream = stream; recChunks = [];
+     mediaRec = new MediaRecorder(stream);
+     mediaRec.ondataavailable = function(e){ if(e.data.size) recChunks.push(e.data); };
+     mediaRec.onstop = function(){
+       if(recStream){ recStream.getTracks().forEach(function(tr){tr.stop();}); recStream=null; }
+       var blob = new Blob(recChunks, {type: mediaRec.mimeType || "audio/webm"});
+       var rd = new FileReader(); rd.onload = function(){ closeSheet(); cb(rd.result); }; rd.readAsDataURL(blob);
+     };
+     mediaRec.start(); $("recStatus").textContent = lang==="bn"?"রেকর্ড হচ্ছে… থামাতে আবার চাপ দিন":"Recording… tap again to stop"; $("recBtn").textContent = "⏹ "+(lang==="bn"?"থামান":"Stop");
+   }).catch(function(){ toast(lang==="bn"?"মাইক্রোফোনের অনুমতি লাগবে":"Microphone permission needed"); });
+ };
+}
+function selectSheet(col, cur, cb){
+ var h = '<h3>'+esc(col.name)+'</h3><div class="menu-list"><button data-sv="">— '+(lang==="bn"?"খালি":"Empty")+' —</button>';
+ (col.options||[]).forEach(function(o){ h += '<button data-sv="'+esc(o)+'">'+(cur===o?"✓ ":"")+esc(o)+'</button>'; });
+ h += '</div>'; openSheet(h);
+ document.querySelectorAll("[data-sv]").forEach(function(b){ b.onclick = function(){ closeSheet(); cb(b.getAttribute("data-sv")); }; });
+}
+
+/* ---------------- Form entry ---------------- */
+function formSheet(tb, row){
+ var isNew = !row || !!row._draft;
+ var vals = {};
+ row = row || { id:uid(), cells:{}, styles:{}, enteredBy:(me()||{}).name||"", createdAt:Date.now() };
+ if(isNew) row._draft = true;
+ var h = '<h3>'+(isNew? t("addViaForm") : (lang==="bn"?"সারি এডিট":"Edit Row"))+'</h3><p class="sub">'+esc(tb.name)+'</p>';
+ tb.cols.forEach(function(c, i){
+   var v = row.cells[c.id];
+   h += '<div class="field"><label>'+esc(c.name)+' <span style="color:var(--blue);font-weight:500;">('+esc(lang==="bn"?typeMeta(c.type).bn:typeMeta(c.type).en)+')</span></label>';
+   if(c.type==="checkbox") h += '<select aria-label="'+esc(c.name)+'" id="ff_'+c.id+'"><option value="">☐ '+(lang==="bn"?"না":"No")+'</option><option value="1"'+(v?" selected":"")+'>✓ '+(lang==="bn"?"হ্যাঁ":"Yes")+'</option></select>';
+   else if(c.type==="select") h += '<select aria-label="'+esc(c.name)+'" id="ff_'+c.id+'"><option value="">—</option>'+(c.options||[]).map(function(o){return '<option'+(v===o?" selected":"")+'>'+esc(o)+'</option>';}).join("")+'</select>';
+   else if(c.type==="formula") h += '<input aria-label="'+esc(c.name)+'" disabled value="'+esc(String(formulaVal(tb,row,c)))+'">';
+   else if(c.type==="photo"||c.type==="draw"||c.type==="sign") h += '<div style="display:flex;gap:9px;align-items:center;">'+(v?'<img src="'+v+'" style="width:54px;height:54px;object-fit:cover;border-radius:9px;" alt="">':'')+'<button type="button" class="btn btn-ghost btn-sm" data-media="'+c.id+'|'+c.type+'">'+(v? (lang==="bn"?"বদলান":"Change") : (lang==="bn"?"যোগ করুন":"Add"))+'</button></div>';
+   else if(c.type==="audio") h += '<div style="display:flex;gap:9px;align-items:center;">'+(v?'<audio controls src="'+v+'" style="width:150px;height:34px;"></audio>':'')+'<button type="button" class="btn btn-ghost btn-sm" data-media="'+c.id+'|audio">🎙 '+(v? (lang==="bn"?"আবার রেকর্ড":"Re-record") : (lang==="bn"?"রেকর্ড":"Record"))+'</button></div>';
+   else { var it = (c.type==="number"||c.type==="amount")?"number":c.type==="date"?"date":c.type==="time"?"time":c.type==="phone"?"tel":"text";
+     h += '<input aria-label="'+esc(c.name)+'" id="ff_'+c.id+'" type="'+it+'" value="'+esc(v==null?"":String(v))+'" '+(it==="number"?'step="any"':'')+'>'; }
+   h += '</div>';
+ });
+ h += '<div class="row2"><button class="btn btn-ghost" onclick="closeSheet()">'+t("cancel")+'</button><button class="btn btn-pri" id="ffSave">'+t("save")+'</button></div>';
+ openSheet(h);
+ document.querySelectorAll("[data-media]").forEach(function(b){ b.onclick = function(){
+   var p = b.getAttribute("data-media").split("|"); var col = tb.cols.find(function(x){return x.id===p[0];});
+   function done(d){ vals[col.id]=d; formSheetRestore(tb,row,vals); }
+   if(p[1]==="photo") pickImage(done);
+   else if(p[1]==="audio") audioSheet(tb, vals[col.id]||row.cells[col.id]||"", done);
+   else drawSheet(tb, vals[col.id]||row.cells[col.id]||"", done, p[1]==="sign");
+ }; });
+ $("ffSave").onclick = function(){
+   tb.cols.forEach(function(c){
+     if(c.type==="formula") return;
+     if(vals.hasOwnProperty(c.id)){ row.cells[c.id] = vals[c.id]; return; }
+     var el = $("ff_"+c.id); if(!el) return;
+     row.cells[c.id] = c.type==="checkbox" ? (el.value==="1") : el.value;
+   });
+   if(isNew){ row.enteredBy = (me()||{}).name||""; delete row._draft; tb.rows.push(row); }
+   else { row.updatedBy = (me()||{}).name||""; row.updatedAt = Date.now(); }
+   saveDB(true); closeSheet(); renderTable(); toast(lang==="bn"?"সেভ হয়েছে ✓":"Saved ✓");
+ };
+ formSheet._vals = vals; formSheet._row = row;
+}
+function formSheetRestore(tb, row, vals){
+ // re-open form keeping typed values + new media (same row object, draft flag preserved)
+ tb.cols.forEach(function(c){ var el = $("ff_"+c.id); if(el && !vals.hasOwnProperty(c.id)) row.cells[c.id] = c.type==="checkbox" ? (el.value==="1") : el.value; });
+ Object.keys(vals).forEach(function(k){ row.cells[k]=vals[k]; });
+ formSheet(tb, row);
+}
+
+/* ---------------- Export (preview-first) ---------------- */
+function exportAOA(tb){
+ var head = tb.cols.map(function(c){ return c.name; }); head.push(t("enteredBy"));
+ var aoa = [head];
+ visibleRows(tb).forEach(function(r){ var line = tb.cols.map(function(c){ return cellText(tb,r,c); }); line.push(r.enteredBy||""); aoa.push(line); });
+ return aoa;
+}
+function exportSheet(tb){
+ var aoa = exportAOA(tb);
+ var prev = '<table><thead><tr>' + aoa[0].map(function(x){return '<th>'+esc(x)+'</th>';}).join("") + '</tr></thead><tbody>'
+   + aoa.slice(1,31).map(function(row){ return '<tr>'+row.map(function(x){return '<td>'+esc(x)+'</td>';}).join("")+'</tr>'; }).join("")
+   + '</tbody></table>';
+ openSheet('<h3>'+t("exportBtn")+'</h3><p class="sub">'+esc(tb.name)+' • '+(lang==="bn"?"আগে প্রিভিউ দেখুন, তারপর ডাউনলোড করুন":"Preview first, then download")+' ('+bnNum(aoa.length-1)+' '+t("rows")+')</p>'
+  + '<div class="preview-box">'+prev+'</div>'
+  + '<div class="row2"><button class="btn btn-pri" id="exPdf">📄 PDF</button><button class="btn btn-pri" id="exXlsx">📊 Excel</button></div>'
+  + '<div class="row2"><button class="btn btn-ghost" id="exCsv">CSV</button><button class="btn btn-ghost" onclick="closeSheet()">'+t("cancel")+'</button></div>');
+ $("exPdf").onclick = function(){ downloadPDF(tb, aoa); };
+ $("exXlsx").onclick = function(){
+   try{ var ws = XLSX.utils.aoa_to_sheet(aoa); var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Sheet1"); XLSX.writeFile(wb, tb.name.replace(/[^\w\- ]/g,"")+".xlsx"); }
+   catch(e){ downloadCSV(tb, aoa); }
+ };
+ $("exCsv").onclick = function(){ downloadCSV(tb, aoa); };
+}
+function dlBlob(blob, name){ var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400); }
+function downloadCSV(tb, aoa){
+ var csv = aoa.map(function(row){ return row.map(function(x){ var s=String(x==null?"":x); return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; }).join(","); }).join("\n");
+ dlBlob(new Blob(["\ufeff"+csv], {type:"text/csv;charset=utf-8"}), tb.name.replace(/[^\w\- ]/g,"")+".csv");
+}
+function downloadPDF(tb, aoa){
+ try{
+   var doc = new window.jspdf.jsPDF({orientation: aoa[0].length>5 ? "landscape":"portrait", unit:"pt", format:"a4"});
+   doc.setFontSize(16); doc.text(DB.settings.company || "TourBuzz BD", 40, 42);
+   doc.setFontSize(12); doc.text(tb.name + "  •  " + new Date().toLocaleDateString(), 40, 62);
+   doc.autoTable({ head:[aoa[0]], body:aoa.slice(1), startY:76, styles:{fontSize:8.5, cellPadding:4}, headStyles:{fillColor:[21,101,192]} });
+   doc.save(tb.name.replace(/[^\w\- ]/g,"")+".pdf");
+ }catch(e){ toast(lang==="bn"?"PDF বানাতে সমস্যা — CSV/Excel নিন":"PDF failed — use CSV/Excel"); }
+}
+
+/* ---------------- Backup (preview-first) ---------------- */
+function backupSheet(){
+ openSheet('<h3>'+t("backup")+'</h3><p class="sub">'+(lang==="bn"?"সব টেবিল ও ডাটা JSON ফাইলে সেভ হবে":"All tables & data saved as a JSON file")+'</p>'
+  + '<button class="btn btn-pri btn-block" id="bkExport">⬇ '+(lang==="bn"?"ব্যাকআপ ডাউনলোড":"Download Backup")+'</button>'
+  + '<button class="btn btn-ghost btn-block" id="bkImport" style="margin-top:10px;">⬆ '+(lang==="bn"?"ব্যাকআপ ইমপোর্ট":"Import Backup")+'</button>');
+ $("bkExport").onclick = function(){
+   var payload = { app:"delowar-table-app", exportedAt:new Date().toISOString(), tables:DB.tables, settings:DB.settings };
+   dlBlob(new Blob([JSON.stringify(payload,null,1)], {type:"application/json"}), "tablenotes-backup.json");
+   closeSheet(); toast(lang==="bn"?"ব্যাকআপ ডাউনলোড হয়েছে ✓":"Backup downloaded ✓");
+ };
+ $("bkImport").onclick = function(){ closeSheet(); $("importPicker").click(); };
+}
+$("importPicker").addEventListener("change", function(){
+ var f = $("importPicker").files[0]; $("importPicker").value=""; if(!f) return;
+ var rd = new FileReader();
+ rd.onload = function(){
+   try{
+     var data = JSON.parse(rd.result);
+     if(!data || !Array.isArray(data.tables)) throw new Error("bad");
+     var names = data.tables.map(function(x){return x.name;}).join(", ");
+     confirmSheet(lang==="bn"?"ইমপোর্ট নিশ্চিত করুন":"Confirm Import",
+       (lang==="bn"?"এই ফাইলে ":"This file has ") + data.tables.length + (lang==="bn"?"টি টেবিল আছে: ":" tables: ") + names + (lang==="bn"?"। বর্তমান টেবিলগুলোর বদলে এগুলো বসবে।":" Current tables will be replaced."),
+       lang==="bn"?"ইমপোর্ট করুন":"Import", true, function(){
+         DB.tables = data.tables; if(data.settings) DB.settings = data.settings;
+         saveDB(true); view={name:"list"}; render(); toast(lang==="bn"?"ইমপোর্ট হয়েছে ✓":"Imported ✓");
+       });
+   }catch(e){ toast(lang==="bn"?"ফাইলটি ঠিক নেই":"Invalid backup file"); }
+ };
+ rd.readAsText(f);
+});
+
+/* ---------------- Settings / Profile / Users ---------------- */
+function settingsSheet(){
+ var u = me();
+ openSheet('<h3>'+t("settings")+'</h3>'
+  + '<div class="field" style="margin-top:12px;"><label>'+t("company")+'</label><input id="setCompany" value="'+esc(DB.settings.company||"")+'" '+(isManager()?"":"disabled")+'></div>'
+  + '<p class="sub">'+(lang==="bn"?"কোম্পানির নাম PDF রিপোর্টের হেডারে দেখাবে":"Company name appears in PDF report headers")+'</p>'
+  + '<div class="row2"><button class="btn btn-ghost" onclick="closeSheet()">'+t("cancel")+'</button>'+(isManager()?'<button class="btn btn-pri" id="setSave">'+t("save")+'</button>':'')+'</div>');
+ if(isManager()) $("setSave").onclick = function(){ DB.settings.company = $("setCompany").value.trim() || "TourBuzz BD"; $("loginCompany").textContent = DB.settings.company; saveDB(true); closeSheet(); render(); toast("✓"); };
+}
+function profileSheet(){
+ var u = me(); if(!u) return;
+ openSheet('<h3>'+t("profile")+'</h3>'
+  + '<div style="display:flex;gap:12px;align-items:center;margin:12px 0;"><span class="avatar" style="width:58px;height:58px;font-size:23px;">'+(u.photo?'<img src="'+u.photo+'" alt="">':esc((u.name||"?").charAt(0)))+'</span><button class="btn btn-ghost btn-sm" id="pfPhoto">'+(lang==="bn"?"ছবি বদলান":"Change photo")+'</button></div>'
+  + '<div class="field"><label>'+(lang==="bn"?"নাম":"Name")+'</label><input id="pfName" value="'+esc(u.name)+'"></div>'
+  + '<div class="field"><label>'+t("mobile")+'</label><input value="'+esc(u.mobile)+'" disabled></div>'
+  + '<div class="field"><label>'+(lang==="bn"?"নতুন পাসওয়ার্ড (না বদলালে খালি রাখুন)":"New password (leave blank to keep)")+'</label><input id="pfPass" type="password" placeholder="••••"></div>'
+  + '<div class="row2"><button class="btn btn-ghost" onclick="closeSheet()">'+t("cancel")+'</button><button class="btn btn-pri" id="pfSave">'+t("save")+'</button></div>');
+ $("pfPhoto").onclick = function(){ pickImage(function(d){ u.photo = d; saveDB(true); profileSheet(); }); };
+ $("pfSave").onclick = function(){
+   u.name = $("pfName").value.trim() || u.name;
+   var np = $("pfPass").value; if(np) u.password = np;
+   saveDB(true); closeSheet(); toast(lang==="bn"?"প্রোফাইল সেভ হয়েছে ✓":"Profile saved ✓");
+ };
+}
+function usersSheet(){
+ if(!isOwner()){ toast(lang==="bn"?"শুধু Owner ইউজার ম্যানেজ করতে পারবেন":"Only the Owner can manage users"); return; }
+ var h = '<h3>'+t("users")+'</h3><p class="sub">'+(lang==="bn"?"যতজন খুশি ইউজার যোগ করুন — কোনো লিমিট নেই":"Add unlimited users — no limits")+'</p>';
+ DB.users.forEach(function(u){
+   h += '<div class="userrow"><span class="avatar">'+(u.photo?'<img src="'+u.photo+'" alt="">':esc((u.name||"?").charAt(0)))+'</span>'
+     + '<div style="flex:1;min-width:0;"><b>'+esc(u.name)+'</b> <span class="role-tag">'+esc(u.role)+'</span><br><span style="color:var(--muted);font-size:13.5px;">'+esc(u.mobile)+(u.active?"":" • "+(lang==="bn"?"বন্ধ":"Off"))+'</span></div>'
+     + '<button class="btn btn-ghost btn-sm" data-uedit="'+u.id+'">'+t("edit")+'</button></div>';
+ });
+ h += '<button class="btn btn-pri btn-block" id="uAdd" style="margin-top:8px;">+ '+(lang==="bn"?"নতুন ইউজার":"New User")+'</button>';
+ openSheet(h);
+ document.querySelectorAll("[data-uedit]").forEach(function(b){ b.onclick = function(){ userEditSheet(DB.users.find(function(x){return x.id===b.getAttribute("data-uedit");})); }; });
+ $("uAdd").onclick = function(){ userEditSheet(null); };
+}
+function userEditSheet(u){
+ var isNew = !u; u = u || { id:uid(), name:"", mobile:"", password:"", role:"Staff", active:true, photo:"" };
+ openSheet('<h3>'+(isNew? (lang==="bn"?"নতুন ইউজার":"New User") : (lang==="bn"?"ইউজার এডিট":"Edit User"))+'</h3>'
+  + '<div class="field" style="margin-top:12px;"><label>'+(lang==="bn"?"নাম":"Name")+'</label><input id="ueName" value="'+esc(u.name)+'"></div>'
+  + '<div class="field"><label>'+t("mobile")+'</label><input id="ueMobile" inputmode="numeric" value="'+esc(u.mobile)+'"></div>'
+  + '<div class="field"><label>'+t("password")+'</label><input id="uePass" value="'+esc(u.password)+'"></div>'
+  + '<div class="field"><label>'+(lang==="bn"?"রোল":"Role")+'</label><select id="ueRole"><option'+(u.role==="Owner"?" selected":"")+'>Owner</option><option'+(u.role==="Manager"?" selected":"")+'>Manager</option><option'+(u.role==="Staff"?" selected":"")+'>Staff</option></select></div>'
+  + '<div class="field"><label style="display:flex;align-items:center;gap:10px;min-height:44px;"><input type="checkbox" id="ueActive" '+(u.active?"checked":"")+' style="width:22px;height:22px;"> '+(lang==="bn"?"অ্যাকাউন্ট চালু (পারমিশন অন)":"Account active (permission on)")+'</label></div>'
+  + '<div class="row2"><button class="btn btn-ghost" onclick="closeSheet()">'+t("cancel")+'</button><button class="btn btn-pri" id="ueSave">'+t("save")+'</button></div>'
+  + (!isNew && me() && u.id!==me().id ? '<button class="btn btn-danger btn-block" id="ueDel" style="margin-top:10px;">'+t("del")+'</button>' : ''));
+ $("ueSave").onclick = function(){
+   var nm = $("ueName").value.trim(), mb = $("ueMobile").value.trim(), pw = $("uePass").value;
+   if(!nm || !mb || !pw){ toast(lang==="bn"?"নাম, মোবাইল ও পাসওয়ার্ড দিন":"Name, mobile & password required"); return; }
+   var dup = DB.users.find(function(x){ return x.mobile===mb && x.id!==u.id; });
+   if(dup){ toast(lang==="bn"?"এই মোবাইল নম্বরে আগেই ইউজার আছে":"A user with this mobile already exists"); return; }
+   u.name=nm; u.mobile=mb; u.password=pw; u.role=$("ueRole").value; u.active=$("ueActive").checked;
+   if(isNew) DB.users.push(u);
+   saveDB(true); usersSheet(); toast("✓");
+ };
+ if(!isNew && me() && u.id!==me().id){ var d=$("ueDel"); if(d) d.onclick = function(){ confirmSheet(lang==="bn"?"ইউজার ডিলিট?":"Delete user?", u.name+" ("+u.mobile+")", t("del"), true, function(){ DB.users = DB.users.filter(function(x){return x.id!==u.id;}); saveDB(true); usersSheet(); }); }; }
+}
+
+/* ---------------- Main menu ---------------- */
+function mainMenu(){
+ var u = me(); if(!u) return;
+ var inTable = view.name==="table"; var tb = inTable ? findTable(curTableId) : null;
+ var h = '<div style="display:flex;gap:12px;align-items:center;margin-bottom:8px;"><span class="avatar">'+(u.photo?'<img src="'+u.photo+'" alt="">':esc((u.name||"?").charAt(0)))+'</span><div><b style="font-size:17px;">'+esc(u.name)+'</b> <span class="role-tag">'+esc(u.role)+'</span><br><span style="color:var(--muted);font-size:13.5px;">'+esc(u.mobile)+'</span></div></div><div class="menu-list">'
+  + '<button id="mmProfile">👤 '+t("profile")+'</button>'
+  + (isOwner() ? '<button id="mmUsers">👥 '+t("users")+'</button>' : '')
+  + '<button id="mmSettings">⚙ '+t("settings")+'</button>'
+  + '<button id="mmBackup">💾 '+t("backup")+'</button>'
+  + (tb ? '<button id="mmRename">✎ '+(lang==="bn"?"টেবিলের নাম বদলান":"Rename Table")+'</button>' : '')
+  + (tb && canDeleteTable() ? '<button id="mmDelTable" class="danger">🗑 '+(lang==="bn"?"টেবিল ডিলিট":"Delete Table")+'</button>' : '')
+  + '<button id="mmLogout" class="danger">↪ '+t("logout")+'</button></div>';
+ openSheet(h);
+ $("mmProfile").onclick = function(){ profileSheet(); };
+ if(isOwner()) $("mmUsers").onclick = function(){ usersSheet(); };
+ $("mmSettings").onclick = function(){ settingsSheet(); };
+ $("mmBackup").onclick = function(){ backupSheet(); };
+ if(tb) $("mmRename").onclick = function(){
+   openSheet('<h3>'+(lang==="bn"?"টেবিলের নাম বদলান":"Rename Table")+'</h3><div class="field" style="margin-top:12px;"><input id="rnName" value="'+esc(tb.name)+'"></div><div class="row2"><button class="btn btn-ghost" onclick="closeSheet()">'+t("cancel")+'</button><button class="btn btn-pri" id="rnSave">'+t("save")+'</button></div>');
+   $("rnSave").onclick = function(){ var n=$("rnName").value.trim(); if(n){ tb.name=n; saveDB(true); } closeSheet(); render(); };
+ };
+ if(tb && canDeleteTable()) $("mmDelTable").onclick = function(){
+   confirmSheet(lang==="bn"?"টেবিল ডিলিট?":"Delete table?", '"'+tb.name+'" '+(lang==="bn"?"ও তার সব ডাটা মুছে যাবে।":"and all its data will be removed."), t("del"), true, function(){ DB.tables = DB.tables.filter(function(x){return x.id!==tb.id;}); saveDB(true); view={name:"list"}; curTableId=null; render(); });
+ };
+ $("mmLogout").onclick = function(){ doLogout(); };
+}
+
+/* ---------------- Auth / session ---------------- */
+function doLogout(){
+ session = null; localStorage.removeItem(SES_KEY);
+ if(window._fbAuth){ try{ window._fbAuth.signOut(); }catch(e){} }
+ closeSheet(); showLogin();
+}
+function showLogin(){
+ $("appView").style.display = "none"; $("loginView").style.display = "flex";
+ $("loginCompany").textContent = DB.settings.company || "TourBuzz BD";
+ applyI18n();
+}
+function showApp(){
+ $("loginView").style.display = "none"; $("appView").style.display = "flex";
+ render();
+}
+$("loginForm").addEventListener("submit", function(e){
+ e.preventDefault();
+ var mb = $("liMobile").value.trim(), pw = $("liPass").value;
+ var u = DB.users.find(function(x){ return x.mobile===mb && x.password===pw; });
+ var err = $("loginErr");
+ if(!u){ err.textContent = t("wrongLogin"); err.style.display="block"; return; }
+ if(!u.active){ err.textContent = t("inactive"); err.style.display="block"; return; }
+ err.style.display = "none";
+ session = { uid:u.id }; localStorage.setItem(SES_KEY, JSON.stringify(session));
+ showApp(); startSync(u);
+ toast((lang==="bn"?"স্বাগতম, ":"Welcome, ") + u.name + " ✓");
+});
+function toggleLang(){ lang = lang==="bn" ? "en" : "bn"; if(me()) render(); else applyI18n(); }
+$("langBtn").addEventListener("click", toggleLang);
+$("langBtnLogin").addEventListener("click", function(e){ e.preventDefault(); toggleLang(); });
+$("menuBtn").addEventListener("click", mainMenu);
+$("backBtn").addEventListener("click", function(){ view={name:"list"}; curTableId=null; render(); });
+$("fabBtn").addEventListener("click", function(){
+ if(view.name==="list") newTableSheet();
+ else { var tb = findTable(curTableId); if(tb) formSheet(tb, null); }
+});
+document.addEventListener("online", function(){ setSync(navigator.onLine); });
+document.addEventListener("offline", function(){ setSync(false); });
+function setSync(on){ var d = $("syncDot"); if(d) d.textContent = on ? (lang==="bn"?"● অনলাইন":"● Online") : (lang==="bn"?"● অফলাইন":"● Offline"); }
+
+/* ---------------- Firebase cloud sync ---------------- */
+var fbReady = false, fbPushT = null, applyingRemote = false;
+function fbEmail(u){ return u.mobile + "@tmc-sync.local"; }
+function fbPass(u){ return "TN-" + u.password + "-sync9"; }
+function schedulePush(){
+ if(!fbReady || applyingRemote) return;
+ clearTimeout(fbPushT);
+ fbPushT = setTimeout(pushToCloud, 1500);
+}
+function cloudPayload(){
+ var copy = JSON.parse(JSON.stringify(DB));
+ var s = JSON.stringify(copy);
+ if(s.length > 900000){ // Firestore 1MB doc limit: strip media from cloud copy only
+   copy.tables.forEach(function(tb){ tb.rows.forEach(function(r){ Object.keys(r.cells).forEach(function(k){ var v=r.cells[k]; if(typeof v==="string" && v.indexOf("data:")===0) r.cells[k]=""; }); }); });
+ }
+ return copy;
+}
+function pushToCloud(){
+ if(!fbReady || !window._fbDb) return;
+ window._fbDb.collection("tablenotes").doc("main").set(cloudPayload()).catch(function(){});
+}
+function startSync(u){
+ setSync(navigator.onLine);
+ if(fbReady || !window.firebase) return;
+ try{
+   if(!firebase.apps.length) firebase.initializeApp(FB_CONFIG);
+   window._fbAuth = firebase.auth(); window._fbDb = firebase.firestore();
+   var em = fbEmail(u), pw = fbPass(u);
+   var proceed = function(){
+     fbReady = true;
+     window._fbDb.collection("tablenotes").doc("main").onSnapshot(function(snap){
+       if(!snap.exists){ pushToCloud(); return; }
+       var remote = snap.data();
+       if(remote && remote.updatedAt && remote.updatedAt > (DB.updatedAt||0)){
+         applyingRemote = true; DB = remote; try{ localStorage.setItem(LS_KEY, JSON.stringify(DB)); }catch(e){}
+         applyingRemote = false;
+         if(me()) render(); else showLogin();
+       }
+     }, function(){});
+     schedulePush();
+   };
+   window._fbAuth.signInWithEmailAndPassword(em, pw).then(proceed).catch(function(){
+     window._fbAuth.createUserWithEmailAndPassword(em, pw).then(proceed).catch(function(){ /* offline/local-only mode */ });
+   });
+ }catch(e){ /* local-only mode */ }
+}
+
+/* ---------------- Init ---------------- */
+loadDB();
+$("loginCompany").textContent = DB.settings.company || "TourBuzz BD";
+setSync(navigator.onLine);
+if(me() && me().active){ showApp(); startSync(me()); } else { session=null; showLogin(); }
+</script>
+</body>
+</html>
