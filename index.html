@@ -218,6 +218,15 @@ select.people-pill{appearance:none;-webkit-appearance:none;background-image:url(
 .people-done:disabled{background:#22252b;color:#596068;box-shadow:none;cursor:not-allowed;}
 .people-done:disabled:active{transform:none;}
 .people-desc{color:#c6cdd5;font-size:14.5px;line-height:1.5;margin:12px 4px 0;}
+/* ---------- Invite link section (Add People) ---------- */
+.invite-box{margin-top:30px;background:linear-gradient(180deg,#1d2634,#171e29);border:1.5px solid #2e4a73;border-radius:16px;padding:16px 14px 14px;box-shadow:0 8px 22px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.05);}
+.invite-box .inv-ttl{display:flex;align-items:center;gap:9px;font-size:16.5px;font-weight:700;color:#fff;}
+.invite-box .inv-ttl svg{width:22px;height:22px;color:#7fb2f0;flex:none;}
+.invite-box .inv-sub{color:#aebac7;font-size:13.5px;line-height:1.55;margin:8px 2px 12px;}
+.invite-link{width:100%;background:#10141a;border:1.5px solid #313a47;border-radius:11px;padding:12px 13px;font-size:13.5px;color:#a9c8f5;word-break:break-all;line-height:1.5;min-height:48px;}
+.invite-btns{display:flex;gap:9px;margin-top:12px;}
+.invite-btns .btn{flex:1;}
+.viewer-note{margin-top:14px;background:rgba(169,200,245,.1);border:1px solid #2e4a73;color:#cfe4fb;border-radius:11px;padding:11px 13px;font-size:14px;line-height:1.55;}
 .member-row{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);}
 .member-av{width:40px;height:40px;border-radius:50%;background:#2b4a73;color:#cfe4fb;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex:none;text-transform:uppercase;}
 .member-row .m-email{flex:1;min-width:0;font-size:15px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -506,6 +515,8 @@ function migrateDB(){
  if(!Array.isArray(DB.tables)) DB.tables = [];
  DB.tables.forEach(function(tb){
    if(!tb.folder || DB.folders.indexOf(tb.folder)<0) tb.folder = DB.folders[0];
+   if(!tb.ownerEmail){ var ow = null; for(var oi=0;oi<DB.users.length;oi++) if(DB.users[oi].role==="Owner"){ ow = DB.users[oi]; break; } tb.ownerEmail = tb.createdByEmail || (ow ? ow.email : ""); }
+   if(!tb.createdByEmail) tb.createdByEmail = tb.ownerEmail || "";
    if(!Array.isArray(tb.savedFilters)) tb.savedFilters = [];
    if(!Array.isArray(tb.members)) tb.members = [];
    if(!tb.updatedAt) tb.updatedAt = tb.createdAt || Date.now();
@@ -526,6 +537,82 @@ function me(){ if(!session || !DB || !session.email) return null; for(var i=0;i<
 function isOwner(){ var u=me(); return u && u.role==="Owner"; }
 function isManager(){ var u=me(); return u && (u.role==="Owner" || u.role==="Manager"); }
 function canDeleteTable(){ return isOwner(); }
+/* ---------------- Table membership & role permissions ----------------
+   Roles per table: Administrator (সবকিছু), Editor (ডাটা এডিট), Viewer (শুধু দেখা).
+   A table is visible only to its owner and its members. */
+function myEmail(){ var u = me(); return u && u.email ? String(u.email).toLowerCase() : ""; }
+function memberOf(tb){ if(!tb || !Array.isArray(tb.members)) return null; var em = myEmail(); if(!em) return null; for(var i=0;i<tb.members.length;i++){ if(tb.members[i] && tb.members[i].email && String(tb.members[i].email).toLowerCase()===em) return tb.members[i]; } return null; }
+function tableRole(tb){
+ if(!tb) return null;
+ if(isOwner()) return "Administrator";
+ var em = myEmail(); if(!em) return null;
+ if(tb.ownerEmail && String(tb.ownerEmail).toLowerCase()===em) return "Administrator";
+ if(tb.createdByEmail && String(tb.createdByEmail).toLowerCase()===em) return "Administrator";
+ var mm = memberOf(tb); if(mm) return mm.role || "Viewer";
+ if(!tb.ownerEmail && !tb.createdByEmail) return null; /* legacy table without owner info: Owner only */
+ return null;
+}
+function canViewTable(tb){ return !!tableRole(tb); }
+function canEditData(tb){ var r = tableRole(tb); return r==="Administrator" || r==="Editor"; }
+function canManageTable(tb){ return tableRole(tb)==="Administrator"; }
+function validInviteRole(r){ return (r==="Administrator"||r==="Editor"||r==="Viewer") ? r : "Viewer"; }
+function inviteLinkFor(tb, role){ return APP_URL + "?invite=" + encodeURIComponent(tb.id) + "&role=" + encodeURIComponent(validInviteRole(role)); }
+function copyTextToClipboard(text, okMsg){
+ function done(){ toast(okMsg || L("লিংক কপি হয়েছে ✓","Link copied ✓")); }
+ function fallback(){
+   try{
+     var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly","");
+     ta.style.cssText = "position:fixed;left:4px;top:4px;width:10px;height:10px;opacity:.01;";
+     document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length);
+     var ok = false; try{ ok = document.execCommand("copy"); }catch(e){}
+     ta.remove(); if(ok) done(); else toast(text);
+   }catch(e){ toast(text); }
+ }
+ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done, fallback); }
+ else fallback();
+}
+function shareInviteLink(tb, role){
+ var link = inviteLinkFor(tb, role);
+ var data = { title: tb.name, text: L("এই লিংক দিয়ে \"","Join the table \"") + tb.name + L("\" টেবিলে যোগ দিন (রোল: ","\" (role: ") + validInviteRole(role) + ")", url: link };
+ if(navigator.share){ navigator.share(data).catch(function(){}); }
+ else copyTextToClipboard(link);
+}
+/* ---------------- Invite link handling (?invite=<tableId>&role=<role>) ---------------- */
+var pendingInvite = null;
+function parseInviteFromURL(){
+ try{
+   var src = window.location.search || "";
+   var qs = new URLSearchParams(src);
+   var inv = qs.get("invite"), role = qs.get("role");
+   if(!inv && window.location.hash && window.location.hash.indexOf("invite=")>-1){
+     var hq = new URLSearchParams(window.location.hash.replace(/^#\/?/, "").replace(/^[^?]*\?/, ""));
+     inv = hq.get("invite"); role = role || hq.get("role");
+   }
+   if(inv) pendingInvite = { tableId: String(inv), role: validInviteRole(role) };
+ }catch(e){}
+}
+function processInviteIfAny(){
+ if(!pendingInvite) return false;
+ var u = me(); if(!u || !u.email) return false; /* sign-in first; retried after Google sign-in */
+ var tb = (typeof findTable==="function") ? findTable(pendingInvite.tableId) : null;
+ if(!tb) return false; /* table may still be arriving via cloud sync; retried on snapshot */
+ var em = String(u.email).toLowerCase();
+ var isTableOwner = (tb.ownerEmail && String(tb.ownerEmail).toLowerCase()===em) || (tb.createdByEmail && String(tb.createdByEmail).toLowerCase()===em) || (u.role==="Owner");
+ var existing = null;
+ if(Array.isArray(tb.members)) tb.members.forEach(function(mm){ if(mm && mm.email && String(mm.email).toLowerCase()===em) existing = mm; });
+ if(!isTableOwner && !existing){
+   if(!Array.isArray(tb.members)) tb.members = [];
+   tb.members.push({ email:u.email, role:pendingInvite.role, addedAt:Date.now(), via:"invite" });
+   tb.updatedAt = Date.now();
+   saveDB(true); /* members sync with the table data (tablenotes/main) */
+ }
+ var tname = tb.name, tid = tb.id;
+ pendingInvite = null;
+ try{ var q2 = new URLSearchParams(window.location.search); q2.delete("invite"); q2.delete("role"); var s2 = q2.toString(); window.history.replaceState({}, document.title, window.location.pathname + (s2 ? "?" + s2 : "") + window.location.hash); }catch(e){}
+ if(typeof openTable==="function"){ openTable(tid); }
+ toast(L("আপনি '","You joined '") + tname + L("' টেবিলে যোগ হয়েছেন","' table"));
+ return true;
+}
 
 /* ---------------- UI helpers ---------------- */
 var $ = function(id){ return document.getElementById(id); };
@@ -645,7 +732,7 @@ var PREMIUM_ICONS = {
 };
 var TPL_TILES = { grid3:"linear-gradient(145deg,#37474f,#1c262b)", simplelist:"linear-gradient(145deg,#e0f7fa,#b2ebf2)", tasks:"linear-gradient(145deg,#263238,#141a1d)", contacts:"linear-gradient(145deg,#bbdefb,#90caf9)", passwords:"linear-gradient(145deg,#c8e6c9,#a5d6a7)", agenda:"linear-gradient(145deg,#b2dfdb,#80cbc4)", timetracker:"linear-gradient(145deg,#d1c4e9,#b39ddb)", investments:"linear-gradient(145deg,#263238,#141a1d)", medical:"linear-gradient(145deg,#ffcdd2,#ef9a9a)", grocery:"linear-gradient(145deg,#fce4ec,#f8bbd0)", address:"linear-gradient(145deg,#ffecb3,#ffe082)", fd:"linear-gradient(145deg,#fff8e1,#ffecb3)", restaurant:"linear-gradient(145deg,#bbdefb,#64b5f6)", vaccination:"linear-gradient(145deg,#fce4ec,#f8bbd0)", locker:"linear-gradient(145deg,#eceff1,#b0bec5)", vacation:"linear-gradient(145deg,#b2dfdb,#4db6ac)", documents:"linear-gradient(145deg,#d7ccc8,#a1887f)", carmaint:"linear-gradient(145deg,#fce4ec,#f48fb1)", clothes:"linear-gradient(145deg,#ffe0b2,#ffab91)", photography:"linear-gradient(145deg,#d1c4e9,#9575cd)", books:"linear-gradient(145deg,#ffe0b2,#ffb74d)", carbuy:"linear-gradient(145deg,#b2dfdb,#4db6ac)", invoice:"linear-gradient(145deg,#e3f2fd,#90caf9)", money:"linear-gradient(145deg,#c8e6c9,#81c784)", guest:"linear-gradient(145deg,#bbdefb,#64b5f6)", collection:"linear-gradient(145deg,#c8e6c9,#66bb6a)", expense:"linear-gradient(145deg,#ffe0b2,#ffcc80)", tourlist:"linear-gradient(145deg,#d1c4e9,#7e57c2)", blank:"linear-gradient(145deg,#37474f,#263238)" };
 TEMPLATES.forEach(function(tp){ if(PREMIUM_ICONS[tp.key]) tp.icon = PREMIUM_ICONS[tp.key]; tp.tile = TPL_TILES[tp.key] || "linear-gradient(145deg,#37474f,#263238)"; });
-function makeTable(name, cols, folder){ return { id:uid(), name:name, cols:cols, rows:[], folder:folder || currentFolderForNew(), savedFilters:[], members:[], createdBy:(me()||{}).name||"", createdAt:Date.now(), updatedAt:Date.now() }; }
+function makeTable(name, cols, folder){ return { id:uid(), name:name, cols:cols, rows:[], folder:folder || currentFolderForNew(), savedFilters:[], members:[], createdBy:(me()||{}).name||"", createdByEmail:(me()||{}).email||"", ownerEmail:(me()||{}).email||"", createdAt:Date.now(), updatedAt:Date.now() }; }
 function findTable(id){ for(var i=0;i<DB.tables.length;i++) if(DB.tables[i].id===id) return DB.tables[i]; return null; }
 function isQuick(tb){ if(!tb) return false; if(tb.quick===true) return true; if(tb.quick===undefined && tb.name && tb.name.indexOf("Quick Table")===0) return true; return false; }
 function currentFolderForNew(){ return homeFolder!=="ALL" ? homeFolder : DB.folders[0]; }
@@ -665,7 +752,7 @@ var newTplQuery = "", newCat = "all", aiMode = "describe";
 var setupCtx = null;                  // {tplKey, name, cols:[{...,on}], samples, folder, withSamples, scanImg}
 
 function goHome(){ view={name:"home"}; curTableId=null; render(); window.scrollTo(0,0); }
-function openTable(id){ curTableId=id; view={name:"table"}; rowSearch=""; rowSearchOpen=false; sortState=null; filterState={}; rangeFilter=null; tablePage=1; render(); window.scrollTo(0,0); }
+function openTable(id){ var tb0 = findTable(id); if(tb0 && !canViewTable(tb0)){ toast(L("এই টেবিলটি দেখার অনুমতি নেই — ইনভাইট লিংক দিয়ে যোগ দিন","You don't have access to this table — join via an invite link")); return; } curTableId=id; view={name:"table"}; rowSearch=""; rowSearchOpen=false; sortState=null; filterState={}; rangeFilter=null; tablePage=1; render(); window.scrollTo(0,0); }
 </script>
 <script>
 "use strict";
@@ -868,6 +955,7 @@ function addColumnDialog(defaultName, ctxCols, onDone){
 /* ---------------- v4: Edit Column Properties ---------------- */
 var editCtx = null;
 function openEditColumn(tb, col){
+ if(!canManageTable(tb)){ toast(L("কলাম বদলাতে Administrator লাগবে — Editor/Viewer পারবেন না","Only an Administrator can change columns")); return; }
  var cs = col.cstyle || {};
  editCtx = { tb:tb, col:col, draft:{ name:col.name, type:col.type, width:col.width||1, visible:col.visible!==false,
    bold:!!cs.bold, italic:!!cs.italic, align:cs.align||"", bg:cs.bg||"", color:cs.color||"",
@@ -999,7 +1087,7 @@ function graphSummarySheet(tb, col){
 function renderHeader(){
  var hb = $("topbar"); var h = "";
  if(view.name==="home"){
-   var cnt = homeFolder==="ALL" ? DB.tables.length : DB.tables.filter(function(x){return x.folder===homeFolder;}).length;
+   var cnt = DB.tables.filter(function(x){ return canViewTable(x) && (homeFolder==="ALL" || x.folder===homeFolder); }).length;
    h = '<button class="icon-btn" id="hDrawer" aria-label="Menu">'+SVG_MENU+'</button>'
      + '<button class="ttl-btn" id="hFolderBtn">'+esc(homeFolder==="ALL" ? t("allTables")+" ("+bnNum(cnt)+")" : homeFolder+" ("+bnNum(cnt)+")")+' '+SVG_CARET+'</button>'
      + '<span style="flex:1"></span>'
@@ -1230,11 +1318,11 @@ var CARD_ICON = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" str
 function renderHome(){
  renderHeader();
  var q = homeQuery.toLowerCase();
- var list = DB.tables.filter(function(tb){ return (homeFolder==="ALL" || tb.folder===homeFolder) && (!q || tb.name.toLowerCase().indexOf(q)>-1); });
+ var list = DB.tables.filter(function(tb){ return canViewTable(tb) && (homeFolder==="ALL" || tb.folder===homeFolder) && (!q || tb.name.toLowerCase().indexOf(q)>-1); });
  if(homeSort==="name") list = list.slice().sort(function(a,b){ return a.name.localeCompare(b.name); });
  else list = list.slice().sort(function(a,b){ return (b.updatedAt||0)-(a.updatedAt||0); });
  var h = '<div class="search-row'+(homeSearchOpen?" open":"")+'"><input id="tblSearch" type="search" placeholder="'+t("searchTables")+'" value="'+esc(homeQuery)+'"></div>';
- if(!DB.tables.length){ h += '<div class="home-empty" id="homeEmpty" role="button" aria-label="Start with a Quick Table"><div class="empty-illus">'+EMPTY_ILLUS+'</div><div class="empty-txt">START WITH A QUICK TABLE</div></div>'; }
+ if(!DB.tables.filter(function(x){return canViewTable(x);}).length){ h += '<div class="home-empty" id="homeEmpty" role="button" aria-label="Start with a Quick Table"><div class="empty-illus">'+EMPTY_ILLUS+'</div><div class="empty-txt">START WITH A QUICK TABLE</div></div>'; }
  else if(!list.length){ h += '<div class="empty">'+L("কিছু পাওয়া যায়নি","Nothing found")+'</div>'; }
  else{
    h += '<div class="table-grid">';
@@ -1318,7 +1406,7 @@ function duplicateTable(tb){
  while(taken[name]){ n++; name = base + " (" + n + ")"; }
  var cols = tb.cols.map(function(c){ return JSON.parse(JSON.stringify(c)); });
  var rows = tb.rows.map(function(r){ return { id:uid(), cells:JSON.parse(JSON.stringify(r.cells||{})), styles:JSON.parse(JSON.stringify(r.styles||{})), enteredBy:r.enteredBy||"", createdAt:Date.now() }; });
- var nt = { id:uid(), name:name, cols:cols, rows:rows, folder:tb.folder, savedFilters:[], members:JSON.parse(JSON.stringify(tb.members||[])), createdBy:(me()||{}).name||"", createdAt:Date.now(), updatedAt:Date.now() };
+ var nt = { id:uid(), name:name, cols:cols, rows:rows, folder:tb.folder, savedFilters:[], members:JSON.parse(JSON.stringify(tb.members||[])), createdBy:(me()||{}).name||"", createdByEmail:(me()||{}).email||"", ownerEmail:(me()||{}).email||tb.ownerEmail||"", createdAt:Date.now(), updatedAt:Date.now() };
  if(tb.quick) nt.quick = true;
  DB.tables.splice(DB.tables.indexOf(tb)+1, 0, nt); saveDB(true);
  return nt;
@@ -1337,28 +1425,42 @@ function renderPeople(){
  if(!Array.isArray(tb.members)) tb.members = [];
  var role = peopleCtx.role || "Administrator";
  var ri = ROLE_INFO[0]; for(var i=0;i<ROLE_INFO.length;i++) if(ROLE_INFO[i].id===role) ri = ROLE_INFO[i];
+ var manage = canManageTable(tb);
+ var myRole = tableRole(tb);
+ var LINK_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 1 0-6-6l-1.5 1.5M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 1 0 6 6L12.5 17.5"/></svg>';
  var h = '<div class="people-wrap">'
-  + '<input class="people-pill" id="ppEmail" type="email" autocomplete="off" placeholder="List of Team Members" value="'+esc(peopleCtx.email||"")+'">'
+  + '<input class="people-pill" id="ppEmail" type="email" autocomplete="off" placeholder="List of Team Members" value="'+esc(peopleCtx.email||"")+'"'+(manage?"":" disabled")+'>'
   + '<div style="height:16px"></div>'
   + '<select class="people-pill" id="ppRole" aria-label="Role">'
   + ROLE_INFO.map(function(r){ return '<option value="'+r.id+'"'+(r.id===role?" selected":"")+'>'+r.id+'</option>'; }).join("")
   + '</select>'
   + '<p class="people-desc" id="ppDesc">'+esc(ri.desc)+'</p>'
-  + '<button class="people-done" id="ppDone" disabled>Done</button>';
+  + '<button class="people-done" id="ppDone" disabled>Done</button>'
+  + (manage ? '' : '<div class="viewer-note">'+L("আপনি এই টেবিলে ","You are a ") + '<b>'+esc(myRole||"")+'</b>' + L(" — মেম্বার যোগ/বাদ শুধু Administrator পারবেন।"," on this table — only an Administrator can add or remove members.")+'</div>')
+  + '<div class="invite-box"><div class="inv-ttl">'+LINK_ICO+L("ইনভাইট লিংক","Invite Link")+'</div>'
+  + '<p class="inv-sub">'+L("এই লিংকটি যাকে পাঠাবেন, তিনি Google দিয়ে সাইন-ইন করলেই উপরে বেছে নেওয়া রোলে এই টেবিলে যোগ হয়ে যাবেন। লিংকটি বারবার ব্যবহার করা যাবে — অনেক মানুষ একই লিংক দিয়ে যোগ হতে পারবেন।","Anyone who opens this link and signs in with Google joins this table with the role selected above. The link can be reused — many people can join with the same link.")+'</p>'
+  + '<div class="invite-link" id="ppInviteLink">'+esc(inviteLinkFor(tb, role))+'</div>'
+  + '<div class="invite-btns"><button class="btn btn-pri" id="ppCopyLink">🔗 '+L("লিংক কপি করুন","Copy Link")+'</button><button class="btn btn-ghost" id="ppShareLink">↗ '+L("শেয়ার করুন","Share")+'</button></div></div>';
  if(tb.members.length){
    h += '<div class="secttl" style="margin-top:30px;">'+L("টিম মেম্বার","Team Members")+' ('+bnNum(tb.members.length)+')</div>';
    tb.members.forEach(function(mm, mi){
-     h += '<div class="member-row"><span class="member-av">'+esc((mm.email||"?").charAt(0))+'</span><span class="m-email">'+esc(mm.email)+'</span><span class="m-role">'+esc(mm.role)+'</span><button class="member-x" data-mx="'+mi+'" aria-label="Remove member">'+SVG_CLOSE_SM+'</button></div>';
+     h += '<div class="member-row"><span class="member-av">'+esc((mm.email||"?").charAt(0))+'</span><span class="m-email">'+esc(mm.email)+'</span><span class="m-role">'+esc(mm.role)+'</span>'+(manage?'<button class="member-x" data-mx="'+mi+'" aria-label="Remove member">'+SVG_CLOSE_SM+'</button>':'')+'</div>';
    });
+ } else {
+   h += '<div class="secttl" style="margin-top:30px;">'+L("টিম মেম্বার","Team Members")+'</div><p class="people-desc" style="margin-top:2px;">'+L("এখনো কেউ যোগ হয়নি — উপরের ইনভাইট লিংক পাঠান অথবা ইমেইল দিয়ে যোগ করুন।","No one has joined yet — send the invite link above or add by email.")+'</p>';
  }
  h += '</div>';
  $("mainWrap").innerHTML = h;
  var inp = $("ppEmail"), done = $("ppDone"), sel = $("ppRole");
- function updDone(){ done.disabled = !inp.value.trim(); }
+ function updDone(){ done.disabled = !manage || !inp.value.trim(); }
+ function updInvite(){ var el = $("ppInviteLink"); if(el) el.textContent = inviteLinkFor(tb, sel.value); }
  inp.addEventListener("input", function(){ peopleCtx.email = inp.value; updDone(); });
- sel.addEventListener("change", function(){ peopleCtx.role = sel.value; var d = ROLE_INFO[0]; for(var i=0;i<ROLE_INFO.length;i++) if(ROLE_INFO[i].id===sel.value) d = ROLE_INFO[i]; $("ppDesc").textContent = d.desc; });
+ sel.addEventListener("change", function(){ peopleCtx.role = sel.value; var d = ROLE_INFO[0]; for(var i=0;i<ROLE_INFO.length;i++) if(ROLE_INFO[i].id===sel.value) d = ROLE_INFO[i]; $("ppDesc").textContent = d.desc; updInvite(); });
  updDone();
+ $("ppCopyLink").onclick = function(){ copyTextToClipboard(inviteLinkFor(tb, sel.value), L("ইনভাইট লিংক কপি হয়েছে ✓","Invite link copied ✓")); };
+ $("ppShareLink").onclick = function(){ shareInviteLink(tb, sel.value); };
  done.onclick = function(){
+   if(!manage){ toast(L("শুধু Administrator মেম্বার যোগ করতে পারবেন","Only an Administrator can add members")); return; }
    var email = inp.value.trim();
    if(!email || email.indexOf("@")<0){ toast(L("সঠিক ইমেইল দিন","Enter a valid email")); return; }
    var found = null;
@@ -1368,7 +1470,7 @@ function renderPeople(){
    peopleCtx.email = ""; peopleCtx.role = sel.value;
    renderPeople(); toast(L("মেম্বার যোগ হয়েছে ✓","Member added ✓"));
  };
- document.querySelectorAll("[data-mx]").forEach(function(b){ b.onclick = function(){ tb.members.splice(+b.getAttribute("data-mx"),1); saveDB(true); renderPeople(); }; });
+ document.querySelectorAll("[data-mx]").forEach(function(b){ b.onclick = function(){ if(!manage){ toast(L("শুধু Administrator মেম্বার বাদ দিতে পারবেন","Only an Administrator can remove members")); return; } tb.members.splice(+b.getAttribute("data-mx"),1); tb.updatedAt = Date.now(); saveDB(true); renderPeople(); }; });
 }
 </script>
 <script>
@@ -1712,6 +1814,7 @@ function renderTable(){
  var rows = all.slice(start, start+pageSize);
  var h = '';
  if(rowSearchOpen) h += '<div class="search-row open"><input id="rowSearch" type="search" placeholder="'+t("searchRows")+'" value="'+esc(rowSearch)+'"></div>';
+ (function(){ var myR = tableRole(tb); if(myR==="Viewer") h += '<div class="viewer-note" style="margin:12px 14px 0;">👁 '+L("আপনি এই টেবিলে Viewer — শুধু দেখতে পারবেন, এডিট করা যাবে না।","You are a Viewer on this table — view only, editing is disabled.")+'</div>'; else if(myR==="Editor") h += '<div class="viewer-note" style="margin:12px 14px 0;">✎ '+L("আপনি এই টেবিলে Editor — ডাটা এডিট করতে পারবেন, কিন্তু কলাম/মেম্বার বদলাতে পারবেন না।","You are an Editor on this table — you can edit data, but not columns or members.")+'</div>'; })();
  if(!tb.cols.length){ h += '<div class="empty">'+L("কোনো কলাম নেই","No columns")+(isQ?'<br><button class="btn btn-pri" id="emptyAddCol" style="margin-top:12px;">+ '+t("addCol")+'</button>':'')+'</div>'; }
  else{
   var vcols = tb.cols.filter(function(c){ return c.visible!==false; });
@@ -1752,7 +1855,7 @@ function renderTable(){
   });
   if(isQ) h += '<td></td>';
   h += '</tr></tfoot></table></div>';
-  h += '<button class="addrow-plus" id="addRowBar" aria-label="'+t("addRow")+'">'+SVG_PLUS+'</button>';
+  if(canEditData(tb)) h += '<button class="addrow-plus" id="addRowBar" aria-label="'+t("addRow")+'">'+SVG_PLUS+'</button>';
  }
  h += '<div class="pagebar"><button class="page-badge" id="pageSizeBtn" title="'+L("পেজে সারির সংখ্যা","Rows per page")+'">'+bnNum(pageSize)+'</button>'
    + '<div class="pager"><button id="pgPrev" '+(tablePage<=1?"disabled":"")+' aria-label="Previous">'+SVG_CHEV_L+'</button><span class="pnum">'+bnNum(tablePage)+'</span><button id="pgNext" '+(tablePage>=pages?"disabled":"")+' aria-label="Next">'+SVG_CHEV_R+'</button></div>'
@@ -1774,11 +1877,11 @@ function renderTable(){
  $("pgNext").onclick = function(){ if(tablePage<pages){ tablePage++; renderTable(); } };
  $("tabShare").onclick = function(){ shareSheet(tb); };
  $("tabFilters").onclick = function(){ filterFocusCol=null; view={name:"filter"}; render(); };
- $("tabForm").onclick = function(){ startForm(tb, null); };
- $("tabColumns").onclick = function(){ columnsSheet(tb); };
+ $("tabForm").onclick = function(){ if(!canEditData(tb)){ toast(L("আপনি Viewer — শুধু দেখতে পারবেন, এডিট করা যাবে না","You are a Viewer — view only, editing is disabled")); return; } startForm(tb, null); };
+ $("tabColumns").onclick = function(){ if(!canManageTable(tb)){ toast(L("কলাম বদলাতে Administrator লাগবে — Editor/Viewer পারবেন না","Only an Administrator can change columns")); return; } columnsSheet(tb); };
  $("tabMore").onclick = function(){ tableMenu(); };
  document.querySelectorAll("[data-colmenu]").forEach(function(el){ el.addEventListener("click", function(){ var c = tb.cols.find(function(x){return x.id===el.getAttribute("data-colmenu");}); if(c) openEditColumn(tb, c); }); });
- document.querySelectorAll("[data-sr]").forEach(function(el){ el.addEventListener("click", function(){ var r = tb.rows.find(function(x){return x.id===el.getAttribute("data-sr");}); if(r) rowMenu(tb, r); }); });
+ document.querySelectorAll("[data-sr]").forEach(function(el){ el.addEventListener("click", function(){ if(!canEditData(tb)){ toast(L("আপনি Viewer — শুধু দেখতে পারবেন, এডিট করা যাবে না","You are a Viewer — view only, editing is disabled")); return; } var r = tb.rows.find(function(x){return x.id===el.getAttribute("data-sr");}); if(r) rowMenu(tb, r); }); });
  document.querySelectorAll("[data-cell]").forEach(function(el){ el.addEventListener("click", function(){
    var parts = el.getAttribute("data-cell").split("|"); var r = tb.rows.find(function(x){return x.id===parts[0];}); var c = tb.cols.find(function(x){return x.id===parts[1];});
    if(r && c) cellTap(tb, r, c);
@@ -1815,6 +1918,7 @@ function addRow(tb){
  renderTable(); toast(L("নতুন সারি যোগ হয়েছে — সেলে চাপ দিয়ে লিখুন","Row added — tap a cell to type"));
 }
 function addBlankRowsSheet(tb){
+ if(!canEditData(tb)){ toast(L("আপনি Viewer — শুধু দেখতে পারবেন, এডিট করা যাবে না","You are a Viewer — view only, editing is disabled")); return; }
  var FORM_ICO = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="4.5" y="3.5" width="13" height="17" rx="2"/><path d="M8 8.5h6M8 12.5h6M15.5 15.5h5M18 13v5"/></svg>';
  var h = '<h3 style="text-align:center;font-weight:600;">Add blank rows</h3>'
   + '<div class="blank-chips">'
@@ -1870,6 +1974,7 @@ function changeColType(tb, col, nt){
  saveDB(true); renderTable(); toast("✓");
 }
 function addColumnFlow(tb, atIndex){
+ if(!canManageTable(tb)){ toast(L("কলাম বদলাতে Administrator লাগবে — Editor/Viewer পারবেন না","Only an Administrator can change columns")); return; }
  addColumnDialog("Column " + (tb.cols.length+1), tb.cols, function(col){
    if(atIndex==null) tb.cols.push(col); else tb.cols.splice(atIndex,0,col);
    saveDB(true); renderTable(); toast("✓");
@@ -1936,8 +2041,9 @@ function tableMenu(){
 }
 
 /* ---------------- Cell editing ---------------- */
-function setCell(tb, r, c, val){ r.cells[c.id] = val; r.updatedBy = (me()||{}).name||""; r.updatedAt = Date.now(); saveDB(true); }
+function setCell(tb, r, c, val){ if(!canEditData(tb)){ toast(L("আপনি Viewer — শুধু দেখতে পারবেন, এডিট করা যাবে না","You are a Viewer — view only, editing is disabled")); return; } r.cells[c.id] = val; r.updatedBy = (me()||{}).name||""; r.updatedAt = Date.now(); saveDB(true); }
 function cellTap(tb, r, c){
+ if(!canEditData(tb)){ if(c.type==="photo" && r.cells[c.id]){ photoViewSheet(tb, r, c); return; } toast(L("আপনি Viewer — শুধু দেখতে পারবেন, এডিট করা যাবে না","You are a Viewer — view only, editing is disabled")); return; }
  if(c.type==="formula"){ toast(L("ফর্মুলা কলাম অটো হিসাব হয়: ","Formula columns calculate automatically: ")+formulaText(tb,c)); return; }
  if(c.type==="checkbox"){ setCell(tb,r,c, !r.cells[c.id]); renderTable(); return; }
  if(c.type==="photo"){ if(r.cells[c.id]) photoViewSheet(tb, r, c); else pickImage(function(durl){ setCell(tb,r,c,durl); renderTable(); }); return; }
@@ -2121,6 +2227,7 @@ function barcodeSheet(tb, r, c){
 "use strict";
 /* ---------------- Form entry (full screen, All Columns) ---------------- */
 function startForm(tb, row){
+ if(!canEditData(tb)){ toast(L("আপনি Viewer — শুধু দেখতে পারবেন, এডিট করা যাবে না","You are a Viewer — view only, editing is disabled")); return; }
  var isNew = !row;
  row = row || { id:uid(), cells:{}, styles:{}, enteredBy:(me()||{}).name||"", createdAt:Date.now() };
  formCtx = { tb:tb, row:row, isNew:isNew };
@@ -2175,6 +2282,7 @@ function renderForm(){
 }
 function saveForm(){
  if(!formCtx) return;
+ if(!canEditData(formCtx.tb)){ toast(L("আপনি Viewer — শুধু দেখতে পারবেন, এডিট করা যাবে না","You are a Viewer — view only, editing is disabled")); return; }
  collectForm();
  var tb = formCtx.tb, row = formCtx.row;
  if(formCtx.isNew){ row.enteredBy = (me()||{}).name||""; tb.rows.push(row); }
@@ -2490,6 +2598,7 @@ function afterGoogle(gu, silent){
  saveDB(true);
  showApp(); startSync();
  if(!silent){ toast(L("স্বাগতম, ","Welcome, ") + u.name + " ✓"); syncToast(); }
+ processInviteIfAny();
 }
 function googleSignIn(){
  if(!ensureFbApp()){ obError(L("ইন্টারনেট সংযোগ লাগবে — Firebase লোড হয়নি","Internet needed — Firebase did not load")); return; }
@@ -2551,7 +2660,7 @@ function startSync(){
          if(remote && remote.updatedAt && remote.updatedAt > (DB.updatedAt||0)){
            applyingRemote = true; DB = remote; migrateDB(); try{ localStorage.setItem(LS_KEY, JSON.stringify(DB)); }catch(e){}
            applyingRemote = false;
-           if(me()) render();
+           if(me()){ render(); processInviteIfAny(); }
          }
        }, function(){});
        schedulePush();
@@ -2562,8 +2671,9 @@ function startSync(){
 }
 
 /* ---------------- Init ---------------- */
+parseInviteFromURL();
 loadDB();
-if(me() && me().active){ showApp(); startSync(); } else { session=null; showOnboard(); startSync(); }
+if(me() && me().active){ showApp(); startSync(); processInviteIfAny(); } else { session=null; showOnboard(); startSync(); }
 </script>
 </body>
 </html>
