@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-<meta name="color-scheme" content="light" />
+<meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
 <title>Delowar Table App — Table Notes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -17,11 +17,11 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <style>
 :root{
-  --blue:#1976d2; --blue-dark:#1565c0; --blue-light:#e3f2fd; --yellow:#ffc107;
-  --bg:#ffffff; --bg2:#f5f7fa; --surface:#ffffff; --ink:#212121; --muted:#757575;
-  --line:#e0e0e0; --danger:#d32f2f; --ok:#388e3c; --chip:#eef2f7;
-  --shadow:0 3px 12px rgba(0,0,0,.18);
-  color-scheme:light;
+  --blue:#2196f3; --blue-dark:#1976d2; --blue-soft:#a9c8f5; --blue-soft-ink:#10243e;
+  --bg:#101215; --bg2:#17191d; --surface:#1d2025; --surface2:#26292f; --surface3:#2e3238;
+  --ink:#eceff1; --muted:#9aa3ab; --line:#2c3037; --danger:#ef5350; --ok:#66bb6a; --green:#4caf50;
+  --chip:#26292f; --shadow:0 3px 12px rgba(0,0,0,.5);
+  color-scheme:dark;
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
 html,body{margin:0;padding:0;}
@@ -30,141 +30,202 @@ button,[role="button"],select,summary{cursor:pointer;}
 button{font-family:inherit;border:none;background:none;color:inherit;font-size:15px;}
 input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;width:100%;min-height:46px;}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-offset:0;border-color:var(--blue);}
+input::placeholder,textarea::placeholder{color:#6d757d;}
 label{font-size:14px;font-weight:600;color:var(--muted);display:block;margin:0 0 5px;}
 .field{margin-bottom:13px;}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 18px;border-radius:8px;font-weight:700;font-size:15px;min-height:46px;border:1.5px solid transparent;}
 .btn-pri{background:var(--blue);color:#fff;}
 .btn-pri:active{background:var(--blue-dark);}
-.btn-ghost{background:var(--surface);border-color:var(--line);color:var(--ink);}
+.btn-ghost{background:var(--surface2);border-color:var(--line);color:var(--ink);}
 .btn-danger{background:var(--danger);color:#fff;}
-.btn-gray{background:#9e9e9e;color:#fff;}
+.btn-gray{background:#4b5158;color:#fff;}
 .btn-sm{min-height:38px;padding:6px 13px;font-size:14px;border-radius:8px;}
 .btn-block{width:100%;}
 .icon-btn{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-size:21px;flex:none;color:#fff;}
-.icon-btn:active{background:rgba(255,255,255,.25);}
+.icon-btn:active{background:rgba(255,255,255,.14);}
 svg.ic{width:21px;height:21px;flex:none;}
 .hidden{display:none!important;}
-/* ---------- Login (simple, app-style) ---------- */
-#loginView{min-height:100dvh;display:flex;flex-direction:column;background:var(--bg2);}
-.login-top{background:var(--blue);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;box-shadow:0 2px 6px rgba(0,0,0,.2);}
-.login-card{background:var(--surface);margin:34px auto;width:min(400px,calc(100% - 32px));border-radius:10px;padding:24px 22px;box-shadow:0 2px 10px rgba(0,0,0,.12);border:1px solid var(--line);}
-.login-card .logo-badge{width:56px;height:56px;margin:0 auto 12px;background:var(--blue);border-radius:14px;display:flex;align-items:center;justify-content:center;}
-.login-card h2{margin:0 0 4px;font-size:20px;text-align:center;}
-.login-card .sub{color:var(--muted);font-size:14px;margin:0 0 16px;text-align:center;}
-.err{background:#fdecea;color:#b71c1c;border-radius:8px;padding:9px 12px;font-size:14px;margin-bottom:12px;display:none;}
+a{color:var(--blue);}
+/* ---------- Onboarding / Sign-in ---------- */
+#onboardView{min-height:100dvh;display:none;flex-direction:column;background:#26282c;color:#fff;position:relative;overflow:hidden;}
+.ob-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px 24px 10px;text-align:center;}
+.ob-illus{width:min(330px,86vw);margin-bottom:30px;}
+.ob-illus svg{width:100%;height:auto;display:block;}
+.ob-title{font-size:24px;font-weight:700;line-height:1.35;max-width:420px;margin:0;}
+.ob-title b{font-weight:700;}
+.ob-sub{color:#c9ced4;font-size:14.5px;margin:16px 0 0;max-width:420px;line-height:1.55;}
+.ob-sub a{color:#64b5f6;text-decoration:underline;}
+.ob-foot{display:flex;align-items:center;justify-content:space-between;padding:18px 20px calc(20px + env(safe-area-inset-bottom));}
+.ob-dots{display:flex;gap:9px;align-items:center;}
+.ob-dots span{width:10px;height:10px;border-radius:50%;border:1.5px solid #8a8f96;display:block;}
+.ob-dots span.on{background:#29b6f6;border-color:#29b6f6;}
+.ob-next{background:#1976d2;color:#fff;font-weight:700;font-size:16px;border-radius:26px;padding:13px 38px;min-height:50px;box-shadow:0 3px 10px rgba(0,0,0,.35);}
+.ob-next:active{background:#1565c0;}
+.ob-help{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.08);border-radius:8px;padding:9px 14px;font-weight:600;font-size:15px;color:#e8eaed;margin:14px 0 0 14px;min-height:44px;}
+.g-btn{display:inline-flex;align-items:center;gap:12px;background:#1a73e8;color:#fff;font-weight:600;font-size:16.5px;border-radius:6px;padding:0 22px 0 10px;min-height:52px;box-shadow:0 2px 8px rgba(0,0,0,.4);}
+.g-btn .g-ic{background:#fff;border-radius:4px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;flex:none;}
+.g-btn:active{background:#1765cc;}
+.ob-signin-zone{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:26px;}
+.ob-err{background:#5f2120;color:#ffcdd2;border-radius:8px;padding:9px 14px;font-size:14px;display:none;max-width:420px;}
 /* ---------- App shell / header ---------- */
 #appView{display:none;min-height:100dvh;flex-direction:column;background:var(--bg);}
-header.topbar{background:var(--blue);color:#fff;display:flex;align-items:center;gap:2px;padding:6px 8px;position:sticky;top:0;z-index:40;box-shadow:0 2px 8px rgba(0,0,0,.25);min-height:56px;}
-header.topbar .ttl{font-weight:600;font-size:18px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:2px;text-align:left;color:#fff;min-height:44px;}
+header.topbar{background:#1a1d21;color:#fff;display:flex;align-items:center;gap:2px;padding:6px 8px;position:sticky;top:0;z-index:40;box-shadow:0 2px 8px rgba(0,0,0,.45);min-height:56px;}
+header.topbar .ttl{font-weight:600;font-size:18px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:2px;text-align:left;color:#fff;min-height:44px;display:flex;align-items:center;}
 header.topbar .ttl-btn{font-weight:600;font-size:18px;color:#fff;display:flex;align-items:center;gap:5px;padding:8px 6px;min-height:44px;}
-main.wrap{flex:1;width:100%;max-width:640px;margin:0 auto;padding:0 0 110px;}
+main.wrap{flex:1;width:100%;max-width:640px;margin:0 auto;padding:0 0 120px;}
 @media(min-width:900px){ main.wrap{max-width:900px;} }
 /* ---------- Drawer ---------- */
-.drawer-ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:70;display:none;}
+.drawer-ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:70;display:none;}
 .drawer-ov.open{display:block;}
-.drawer{position:fixed;top:0;left:0;bottom:0;width:min(300px,84vw);background:#fff;z-index:71;transform:translateX(-105%);transition:transform .25s ease;display:flex;flex-direction:column;box-shadow:var(--shadow);}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:min(308px,86vw);background:#191c20;z-index:71;transform:translateX(-105%);transition:transform .25s ease;display:flex;flex-direction:column;box-shadow:var(--shadow);color:#eceff1;}
 .drawer.open{transform:none;}
 @media (prefers-reduced-motion:reduce){.drawer{transition:none;}}
-.drawer-head{background:var(--blue);color:#fff;padding:20px 16px 16px;}
-.drawer-head .avatar{background:#fff;color:var(--blue);}
-.drawer nav{flex:1;overflow-y:auto;padding:8px 0;}
-.drawer nav button{display:flex;align-items:center;gap:14px;width:100%;padding:13px 18px;font-size:15.5px;font-weight:500;text-align:left;min-height:48px;}
-.drawer nav button:active{background:var(--bg2);}
-.drawer .secttl{padding:12px 18px 4px;}
+.drawer-head{padding:22px 18px 18px;color:#fff;background:linear-gradient(118deg,#ef4b22 0%,#f07d1a 26%,#f5a623 38%,#29b6f6 52%,#1e88e5 100%);}
+.drawer-head .avatar{background:rgba(255,255,255,.92);color:#90a4ae;}
+.drawer-head .who{margin-top:12px;font-size:14px;opacity:.95;}
+.drawer-head .who b{display:block;font-size:16.5px;word-break:break-all;}
+.drawer nav{flex:1;overflow-y:auto;padding:6px 0 14px;}
+.drawer nav button{display:flex;align-items:center;gap:16px;width:100%;padding:12px 18px;font-size:15.5px;font-weight:500;text-align:left;min-height:50px;color:#eceff1;}
+.drawer nav button:active{background:#23262b;}
+.drawer nav button svg{width:22px;height:22px;flex:none;color:#b0bec5;}
+.drawer nav .dsep{border-top:1px solid #2c3037;margin:8px 0;}
+.drawer nav .dver{padding:2px 18px 0 56px;color:var(--muted);font-size:12.5px;margin-top:-8px;}
 /* ---------- Home ---------- */
 .search-row{padding:10px 12px 2px;display:none;}
 .search-row.open{display:block;}
-.folder-sec{padding:16px 14px 2px;display:flex;align-items:center;gap:6px;}
-.folder-sec b{font-size:15.5px;color:#424242;flex:1;}
-.folder-sec .fmenu{width:36px;height:36px;color:var(--muted);font-size:19px;border-radius:50%;}
-.table-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:8px 14px 4px;}
+.table-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:14px 14px 4px;}
 @media(min-width:900px){ .table-grid{grid-template-columns:repeat(3,1fr);} }
-.tcard{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 12px 10px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:96px;position:relative;box-shadow:0 1px 3px rgba(0,0,0,.06);width:100%;}
-.tcard b{font-size:16px;line-height:1.3;padding-right:26px;color:var(--ink);}
-.tcard .trows{color:var(--muted);font-size:12.5px;}
-.tcard .cmenu{position:absolute;top:4px;right:2px;width:36px;height:36px;color:var(--muted);font-size:19px;border-radius:50%;}
-.tag{align-self:flex-start;font-size:11.5px;font-weight:600;border-radius:4px;padding:2px 8px;color:#37474f;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tcard{background:#1e2126;border:1px solid #26292f;border-radius:10px;padding:13px 13px 11px;text-align:left;display:flex;flex-direction:column;gap:5px;min-height:92px;position:relative;width:100%;color:var(--ink);}
+.tcard:active{background:#23262c;}
+.tcard b{font-size:16px;line-height:1.3;padding-right:28px;color:#fff;font-weight:600;}
+.tcard .ttime{color:var(--muted);font-size:12.5px;}
+.tcard .cmenu{position:absolute;top:4px;right:2px;width:36px;height:36px;color:#cfd8dc;font-size:19px;border-radius:50%;}
+.tcard .ticon{position:absolute;right:10px;bottom:9px;color:#8a939c;}
 .empty{border:1.5px dashed var(--line);border-radius:10px;padding:34px 20px;text-align:center;color:var(--muted);margin:18px 14px;}
-.fab{position:fixed;right:18px;bottom:calc(22px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;background:var(--yellow);color:#212121;font-size:32px;font-weight:500;box-shadow:0 4px 14px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;z-index:45;line-height:1;}
-.fab:active{background:#ffb300;}
-/* ---------- New table screen ---------- */
-.new-wrap{padding:14px 14px 30px;}
-.big-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 6px;}
-.big-opt{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 6px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:600;font-size:14.5px;box-shadow:0 1px 3px rgba(0,0,0,.06);min-height:104px;}
-.big-opt svg{width:40px;height:40px;}
-.tpl-sec{font-size:16px;font-weight:700;margin:22px 0 10px;color:#212121;}
-.tpl-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
-@media(max-width:420px){ .tpl-grid{grid-template-columns:repeat(3,1fr);} }
-.tpl-item{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 4px 10px;font-size:13px;font-weight:500;text-align:center;border-radius:10px;min-height:96px;}
-.tpl-item:active{background:var(--bg2);}
-.tpl-item .tic{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;}
-.tpl-item .tic svg{width:27px;height:27px;}
+.home-fabs{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;z-index:45;align-items:center;}
+.round-btn{border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.45);}
+.round-btn.grid-b{width:56px;height:56px;background:#fff;color:#1976d2;}
+.round-btn.pen-b{width:62px;height:62px;background:var(--blue-soft);color:#173a5e;}
+.online-ind{position:fixed;left:14px;bottom:calc(22px + env(safe-area-inset-bottom));z-index:44;font-size:14.5px;font-weight:600;color:var(--green);}
+.online-ind.off{color:var(--danger);}
+/* ---------- New table / templates ---------- */
+.new-wrap{padding:14px 14px 34px;}
+.ai-box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 12px 10px;margin-bottom:6px;}
+.ai-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:10px;}
+.ai-tabs button{flex:1;padding:9px 4px;font-weight:600;font-size:14.5px;color:var(--muted);border-bottom:2.5px solid transparent;min-height:44px;}
+.ai-tabs button.on{color:#fff;border-bottom-color:var(--blue);}
+.ai-note{color:var(--muted);font-size:12px;margin:7px 2px 0;line-height:1.5;}
+.tpl-head{display:flex;align-items:center;gap:6px;margin:20px 0 4px;}
+.tpl-head b{font-size:17px;flex:1;color:#fff;}
+.tpl-head .icon-btn{color:#cfd8dc;width:40px;height:40px;}
+.cat-chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none;}
+.cat-chips::-webkit-scrollbar{display:none;}
+.cat-chips .chip{flex:none;}
+.chip{background:var(--chip);border:1px solid var(--line);border-radius:99px;padding:7px 15px;font-size:13.5px;font-weight:600;min-height:38px;display:inline-flex;align-items:center;gap:6px;color:var(--ink);}
+.chip.on{background:var(--blue-soft);color:var(--blue-soft-ink);border-color:var(--blue-soft);}
+.chip .chipx{font-weight:700;opacity:.75;}
+.tpl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 4px;margin-top:8px;}
+.tpl-item{display:flex;flex-direction:column;align-items:center;gap:8px;padding:13px 4px 10px;font-size:13.5px;font-weight:500;text-align:center;border-radius:10px;min-height:100px;color:#e8eaed;line-height:1.25;}
+.tpl-item:active{background:var(--surface2);}
+.tpl-item .tic{width:46px;height:46px;display:flex;align-items:center;justify-content:center;}
+.tpl-item .tic svg{width:42px;height:42px;}
+/* ---------- Template setup ---------- */
+.setup-wrap{padding:12px 14px 120px;}
+.setup-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none;}
+.setup-chips::-webkit-scrollbar{display:none;}
+.setup-chip{flex:none;display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:99px;padding:8px 15px 8px 10px;font-weight:600;font-size:14px;color:var(--ink);background:var(--surface);min-height:44px;}
+.setup-chip.on{border-color:var(--blue);background:#1c2f45;}
+.setup-chip svg{width:24px;height:24px;}
+.name-field{position:relative;margin:8px 0 14px;}
+.name-field label{position:absolute;top:-8px;left:12px;background:var(--bg);padding:0 6px;font-size:12.5px;color:var(--muted);z-index:1;}
+.name-field input{border-radius:12px;min-height:54px;font-size:16.5px;padding-right:48px;background:transparent;}
+.name-field .nx{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;color:var(--muted);font-size:17px;display:flex;align-items:center;justify-content:center;}
+.preview-box{border-radius:10px;overflow:hidden;border:1px solid #000;margin-bottom:20px;}
+.preview-box table{border-collapse:collapse;width:100%;font-size:14px;}
+.preview-box th{background:#2e3238;color:#fff;text-align:left;padding:9px 11px;font-weight:600;white-space:nowrap;}
+.preview-box td{background:#22252a;color:#e8eaed;padding:9px 11px;border-top:2px solid #101215;white-space:nowrap;}
+.preview-box td.dt{color:#ef9a9a;}
+.chk-row{display:flex;align-items:center;gap:14px;width:100%;padding:11px 2px;text-align:left;min-height:58px;}
+.chk-box{width:27px;height:27px;border:2px solid #7fb2f0;border-radius:6px;flex:none;display:flex;align-items:center;justify-content:center;color:#64b5f6;font-size:17px;font-weight:700;background:transparent;}
+.chk-row.off .chk-box{border-color:#4b5158;color:transparent;}
+.chk-row.off .chk-txt{opacity:.45;}
+.chk-txt b{display:block;font-size:16px;color:#fff;font-weight:600;}
+.chk-txt span{font-size:13px;color:var(--muted);}
+.setup-foot{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:var(--bg);max-width:640px;margin:0 auto;z-index:35;}
+@media(min-width:900px){ .setup-foot{max-width:900px;} }
+.create-btn{flex:1;background:var(--blue-soft);color:var(--blue-soft-ink);font-weight:700;font-size:16.5px;border-radius:10px;min-height:54px;display:flex;align-items:center;justify-content:center;gap:8px;}
+.gear-btn{width:54px;height:54px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:#cfd8dc;font-size:21px;display:flex;align-items:center;justify-content:center;flex:none;}
 /* ---------- Table view ---------- */
-.grid-wrap{overflow:auto;max-height:calc(100dvh - 56px - 64px);border-top:1px solid var(--line);background:#fff;}
+.grid-wrap{overflow:auto;max-height:calc(100dvh - 56px - 118px);border-top:1px solid #000;background:var(--bg);}
 table.grid{border-collapse:collapse;min-width:100%;font-size:14.5px;}
-table.grid th,table.grid td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top;min-width:118px;max-width:240px;background:#fff;}
-table.grid thead th{background:#fafafa;font-weight:700;text-align:left;position:sticky;top:0;z-index:3;cursor:pointer;white-space:nowrap;}
+table.grid th,table.grid td{border-right:2px solid #0b0c0e;border-bottom:2px solid #0b0c0e;padding:9px 10px;vertical-align:top;min-width:118px;max-width:240px;background:#1d2025;color:var(--ink);}
+table.grid thead th{background:#2b2f36;font-weight:600;text-align:left;position:sticky;top:0;z-index:3;cursor:pointer;white-space:nowrap;color:#fff;}
 table.grid thead th .th-arrow{color:var(--muted);font-size:11px;margin-left:5px;}
-table.grid th.sr,table.grid td.sr{min-width:44px;width:44px;max-width:44px;text-align:center;color:#424242;font-weight:600;background:#f5f5f5;position:sticky;left:0;z-index:2;}
-table.grid thead th.sr{z-index:4;cursor:default;}
-table.grid th.addcol{min-width:46px;width:46px;text-align:center;color:var(--blue);font-size:20px;background:#fafafa;}
-table.grid tfoot td{background:var(--blue-light);font-weight:700;position:sticky;bottom:0;z-index:2;}
-table.grid tfoot td.sr{background:var(--blue-light);}
-.addrow-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);color:var(--blue);font-weight:700;font-size:15px;width:100%;text-align:left;background:#fff;min-height:46px;}
+table.grid th.sr,table.grid td.sr{min-width:44px;width:44px;max-width:44px;text-align:center;color:#cfd8dc;font-weight:600;background:#26292f;position:sticky;left:0;z-index:2;}
+table.grid thead th.sr{z-index:4;cursor:default;color:#fff;}
+table.grid th.addcol{min-width:46px;width:46px;text-align:center;color:#fff;font-size:20px;background:#2b2f36;}
+table.grid tfoot td{background:#14304a;font-weight:700;position:sticky;bottom:0;z-index:2;color:#dbeafe;}
+table.grid tfoot td.sr{background:#14304a;}
+.addrow-bar{display:flex;align-items:center;gap:10px;padding:10px 12px;color:#fff;font-weight:600;font-size:15px;width:100%;text-align:left;background:var(--bg);min-height:52px;}
+.addrow-bar .plus-box{width:34px;height:34px;border-radius:6px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:21px;flex:none;}
 td .cellval{word-break:break-word;cursor:pointer;min-height:22px;display:block;}
 td img.cellimg{width:64px;height:64px;object-fit:cover;border-radius:6px;display:block;}
 td audio{width:150px;height:34px;}
 .num{text-align:right;font-variant-numeric:tabular-nums;}
-.pagebar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:8px 14px calc(8px + env(safe-area-inset-bottom));z-index:35;max-width:640px;margin:0 auto;}
+.pagebar{position:fixed;left:0;right:0;bottom:62px;background:#1a1d21;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:6px 14px;z-index:35;max-width:640px;margin:0 auto;}
 @media(min-width:900px){ .pagebar{max-width:900px;} }
-.page-badge{width:42px;height:42px;border-radius:50%;background:#37474f;color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;}
+.page-badge{width:38px;height:38px;border-radius:50%;background:#37474f;color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;}
 .pager{display:flex;align-items:center;gap:8px;}
-.pager button{width:40px;height:40px;background:#eceff1;border-radius:6px;font-size:18px;color:#37474f;display:flex;align-items:center;justify-content:center;}
+.pager button{width:38px;height:38px;background:var(--surface3);border-radius:6px;font-size:18px;color:#eceff1;display:flex;align-items:center;justify-content:center;}
 .pager button:disabled{opacity:.4;}
-.pager .pnum{min-width:40px;height:40px;background:#eceff1;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#37474f;padding:0 8px;}
-.page-add{width:48px;height:48px;border-radius:50%;background:var(--blue);color:#fff;font-size:27px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(25,118,210,.4);line-height:1;}
+.pager .pnum{min-width:38px;height:38px;background:var(--surface3);border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#eceff1;padding:0 8px;}
+.tabbar{position:fixed;left:0;right:0;bottom:0;background:#1a1d21;border-top:1px solid var(--line);display:flex;align-items:stretch;z-index:36;max-width:640px;margin:0 auto;padding-bottom:env(safe-area-inset-bottom);}
+@media(min-width:900px){ .tabbar{max-width:900px;} }
+.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;color:#cfd8dc;padding:7px 2px 8px;min-height:60px;}
+.tabbar button svg{width:21px;height:21px;}
+.tabbar button .pill{background:var(--blue);border-radius:20px;padding:5px 16px;display:flex;align-items:center;justify-content:center;}
+.tabbar button .pill svg{color:#fff;}
+.tabbar button:active{background:rgba(255,255,255,.07);}
 /* ---------- Sheets & dialogs ---------- */
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:60;display:none;align-items:flex-end;justify-content:center;}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60;display:none;align-items:flex-end;justify-content:center;}
 .overlay.open{display:flex;}
-.sheet{background:var(--surface);width:100%;max-width:640px;max-height:92dvh;overflow-y:auto;border-radius:14px 14px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));animation:up .22s ease;}
+.sheet{background:#22252b;width:100%;max-width:640px;max-height:92dvh;overflow-y:auto;border-radius:14px 14px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));animation:up .22s ease;color:var(--ink);}
 @media(min-width:700px){.overlay{align-items:center;}.sheet{border-radius:14px;max-height:88dvh;}}
 @keyframes up{from{transform:translateY(26px);opacity:.5;}to{transform:none;opacity:1;}}
 @media (prefers-reduced-motion:reduce){.sheet{animation:none;}}
-.sheet h3{margin:0 0 4px;font-size:19px;}
+.sheet h3{margin:0 0 4px;font-size:19px;color:#fff;}
 .sheet .sub{color:var(--muted);font-size:14px;margin:0 0 14px;}
 .sheet .row2{display:flex;gap:9px;margin-top:16px;}
 .sheet .row2 .btn{flex:1;}
-.doverlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:65;display:none;align-items:center;justify-content:center;padding:18px;}
+.doverlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:65;display:none;align-items:center;justify-content:center;padding:18px;}
 .doverlay.open{display:flex;}
-.dialog{background:#fff;border-radius:10px;width:min(430px,100%);max-height:90dvh;overflow-y:auto;padding:20px 18px;box-shadow:var(--shadow);}
-.dialog h3{margin:0 0 14px;font-size:18px;text-align:center;font-weight:600;}
+.dialog{background:#22252b;border-radius:12px;width:min(430px,100%);max-height:90dvh;overflow-y:auto;padding:20px 18px;box-shadow:var(--shadow);color:var(--ink);}
+.dialog h3{margin:0 0 14px;font-size:18px;text-align:center;font-weight:600;color:#fff;}
 .menu-list{display:flex;flex-direction:column;}
-.menu-list button{display:flex;align-items:center;gap:12px;padding:13px 8px;font-size:16px;font-weight:500;text-align:left;border-bottom:1px solid var(--line);min-height:52px;}
+.menu-list button{display:flex;align-items:center;gap:12px;padding:13px 8px;font-size:16px;font-weight:500;text-align:left;border-bottom:1px solid var(--line);min-height:52px;color:var(--ink);}
 .menu-list button:last-child{border-bottom:none;}
 .menu-list button.danger{color:var(--danger);}
 .type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;}
-.type-opt{border-radius:8px;padding:13px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13.5px;font-weight:500;min-height:80px;justify-content:center;color:#424242;}
-.type-opt.sel{background:#eeeeee;box-shadow:inset 0 0 0 1.5px #bdbdbd;}
+.type-opt{border-radius:8px;padding:13px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13.5px;font-weight:500;min-height:80px;justify-content:center;color:#cfd8dc;}
+.type-opt.sel{background:#33373f;box-shadow:inset 0 0 0 1.5px #5b636e;}
 .type-opt svg{width:25px;height:25px;}
-.dialog-ok{display:block;margin:16px auto 2px;border:1.5px solid var(--line);border-radius:6px;padding:8px 34px;font-weight:700;color:var(--blue);min-height:42px;background:#fff;}
+.dialog-ok{display:block;margin:16px auto 2px;border:1.5px solid var(--line);border-radius:6px;padding:8px 34px;font-weight:700;color:#64b5f6;min-height:42px;background:var(--surface2);}
 canvas.pad{width:100%;height:210px;border:1.5px solid var(--line);border-radius:8px;background:#fff;touch-action:none;}
 .chiprow{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0;}
-.chip{background:var(--chip);border-radius:99px;padding:7px 14px;font-size:13.5px;font-weight:600;min-height:38px;display:inline-flex;align-items:center;gap:6px;}
-.chip.on{background:var(--blue);color:#fff;}
-.chip .chipx{font-weight:700;opacity:.75;}
 .swatch{width:38px;height:38px;border-radius:8px;border:2px solid var(--line);padding:0;}
-.swatch.on{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-light);}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));background:#263238;color:#fff;padding:11px 20px;border-radius:99px;font-size:14.5px;font-weight:600;z-index:99;display:none;box-shadow:var(--shadow);max-width:92vw;text-align:center;}
+.swatch.on{border-color:var(--blue);box-shadow:0 0 0 2px #1c2f45;}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));background:#3a3f46;color:#fff;padding:11px 20px;border-radius:99px;font-size:14.5px;font-weight:600;z-index:99;display:none;box-shadow:var(--shadow);max-width:92vw;text-align:center;}
 .userrow{display:flex;align-items:center;gap:11px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 13px;margin-bottom:9px;}
 .avatar{width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex:none;overflow:hidden;}
 .avatar img{width:100%;height:100%;object-fit:cover;}
-.role-tag{font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;background:var(--blue-light);color:var(--blue);}
+.role-tag{font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;background:#1c2f45;color:#64b5f6;}
 .kv{display:flex;justify-content:space-between;padding:9px 2px;border-bottom:1px solid var(--line);font-size:15px;}
 .kv b{text-align:right;}
 .secttl{font-size:14px;font-weight:700;color:var(--muted);margin:20px 0 9px;}
+.tag{align-self:flex-start;font-size:11.5px;font-weight:600;border-radius:4px;padding:2px 8px;color:#263238;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 /* ---------- Formula keypad ---------- */
-.fx-display{border:1.5px solid var(--line);border-radius:8px;padding:12px;min-height:52px;font-size:16.5px;font-weight:600;word-break:break-word;background:#fafafa;}
-.fx-note{color:var(--danger);font-size:12.5px;line-height:1.5;margin:0 0 10px;}
+.fx-display{border:1.5px solid var(--line);border-radius:8px;padding:12px;min-height:52px;font-size:16.5px;font-weight:600;word-break:break-word;background:#17191d;color:#fff;}
+.fx-note{color:#ef9a9a;font-size:12.5px;line-height:1.5;margin:0 0 10px;}
 .fx-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:#0d47a1;border:2px solid #0d47a1;border-radius:8px;overflow:hidden;margin-top:10px;}
 .fx-keys button{background:var(--blue);color:#fff;font-size:19px;font-weight:600;min-height:52px;border-radius:0;}
 .fx-keys button:active{background:var(--blue-dark);}
@@ -178,7 +239,7 @@ canvas.pad{width:100%;height:210px;border:1.5px solid var(--line);border-radius:
 .range-chips .chip{flex:none;}
 /* ---------- PDF preview ---------- */
 .preview-wrap{padding:16px 14px 30px;background:var(--bg2);min-height:100%;}
-.paper{background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15);padding:26px 18px;margin:0 auto;max-width:760px;}
+.paper{background:#fff;color:#212121;box-shadow:0 2px 10px rgba(0,0,0,.4);padding:26px 18px;margin:0 auto;max-width:760px;}
 .paper .lh{text-align:center;border-bottom:2.5px solid #212121;padding-bottom:10px;margin-bottom:14px;}
 .paper .lh .co{font-size:23px;font-weight:700;}
 .paper .lh .meta{color:#555;font-size:13px;margin-top:3px;}
@@ -188,39 +249,24 @@ canvas.pad{width:100%;height:210px;border:1.5px solid var(--line);border-radius:
 .paper .rowpage{border:1px solid #9e9e9e;margin-bottom:16px;}
 .paper .rowpage table td:first-child{background:#f5f5f5;font-weight:600;width:38%;}
 .seg{display:flex;gap:8px;flex-wrap:wrap;}
-.seg button{border:1.5px solid var(--line);border-radius:6px;padding:8px 14px;font-weight:600;min-height:42px;background:#fff;}
-.seg button.on{border-color:var(--blue);color:var(--blue);background:var(--blue-light);}
+.seg button{border:1.5px solid var(--line);border-radius:6px;padding:8px 14px;font-weight:600;min-height:42px;background:var(--surface2);color:var(--ink);}
+.seg button.on{border-color:var(--blue);color:#64b5f6;background:#1c2f45;}
 </style>
 </head>
 <body>
 
-<!-- ================= LOGIN ================= -->
-<div id="loginView">
-  <div class="login-top">
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10M15 10v10M3 15h18"/></svg>
-    <span>Table Notes</span>
-  </div>
-  <form class="login-card" id="loginForm" autocomplete="off">
-    <div class="logo-badge" aria-hidden="true">
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10M15 10v10M3 15h18"/></svg>
-    </div>
-    <h2 data-i18n="login">লগইন করুন</h2>
-    <p class="sub"><span id="loginCompany">TourBuzz BD</span><br><span data-i18n="loginSub">আপনার মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে ঢুকুন</span></p>
-    <div class="err" id="loginErr"></div>
-    <div class="field"><label for="liMobile" data-i18n="mobile">মোবাইল নম্বর</label>
-      <input id="liMobile" inputmode="numeric" placeholder="01XXXXXXXXX" required /></div>
-    <div class="field"><label for="liPass" data-i18n="password">পাসওয়ার্ড</label>
-      <input id="liPass" type="password" placeholder="••••••" required /></div>
-    <button class="btn btn-pri btn-block" type="submit" data-i18n="loginBtn">লগইন</button>
-    <button class="btn btn-ghost btn-block" type="button" id="langBtnLogin" style="margin-top:10px;">English / বাংলা</button>
-  </form>
-</div>
+<!-- ================= ONBOARDING / SIGN-IN ================= -->
+<div id="onboardView"></div>
 
 <!-- ================= APP ================= -->
 <div id="appView">
   <header class="topbar" id="topbar"></header>
   <main class="wrap" id="mainWrap"></main>
-  <button class="fab hidden" id="fabBtn" aria-label="New table">+</button>
+  <div class="home-fabs hidden" id="homeFabs">
+    <button class="round-btn grid-b" id="quickBtn" aria-label="Quick Table"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10M15 10v10M3 15h18"/></svg></button>
+    <button class="round-btn pen-b" id="fabBtn" aria-label="Create New Table"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/><path d="M14.5 6.5l3 3"/></svg></button>
+  </div>
+  <div class="online-ind hidden" id="onlineInd">Online</div>
 </div>
 
 <!-- Drawer -->
@@ -233,43 +279,48 @@ canvas.pad{width:100%;height:210px;border:1.5px solid var(--line);border-radius:
 <input type="file" id="filePicker" class="hidden" />
 <input type="file" id="importPicker" class="hidden" accept=".json,application/json" />
 <input type="file" id="excelPicker" class="hidden" accept=".xlsx,.xls,.csv" />
+<input type="file" id="scanPicker" class="hidden" accept="image/*" />
 
 <script>
 "use strict";
 /* ============================================================
-   Delowar Table App — Table Notes style interface
-   Local-first (localStorage) + optional Firebase sync.
+   Delowar Table App — Table Notes style (dark, video-matched)
+   Google sign-in (Firebase Auth) + local-first data +
+   optional Firebase sync (doc tablenotes/main).
    ============================================================ */
-var LS_KEY = "tn_db_v1", SES_KEY = "tn_session_v1";
+var LS_KEY = "tn_db_v1", SES_KEY = "tn_session_v2", SEEN_KEY = "tn_seen_v1";
+var APP_URL = "https://kstrig.github.io/delowar-table-app/";
 var FB_CONFIG = {apiKey:"AIzaSyAEDOihR1a7-zfh6dHexV0LZcrunJmC5Go",authDomain:"tour-management-cloud.firebaseapp.com",projectId:"tour-management-cloud",storageBucket:"tour-management-cloud.firebasestorage.app",messagingSenderId:"873613361237",appId:"1:873613361237:web:931a511e20a5310e94d4dc"};
 
 var COL_TYPES = [
- {id:"text",    bn:"লেখা",      en:"Notes",    color:"#5f6368", ic:'<path d="M6 4v16M6 4h7"/>'},
- {id:"link",    bn:"লিংক",      en:"Link",     color:"#e53935", ic:'<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 1 0-6-6l-1.5 1.5M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 1 0 6 6L12.5 17.5"/>'},
- {id:"number",  bn:"সংখ্যা",    en:"Number",   color:"#1976d2", ic:'<path d="M9 5L7 19M17 5l-2 14M4 9h17M3 15h17"/>'},
- {id:"amount",  bn:"টাকা",      en:"Amount",   color:"#43a047", ic:'<path d="M12 3v18M16.5 6.5c-.8-1-2.4-1.5-4.5-1.5-2.8 0-4.5 1.3-4.5 3.2 0 4.6 9.3 2.4 9.3 7 0 2-1.9 3.3-4.8 3.3-2.2 0-4-.7-4.9-1.9"/>'},
- {id:"formula", bn:"ফর্মুলা",   en:"Formula",  color:"#1976d2", ic:'<path d="M17 4H8l6 8-6 8h9"/>'},
- {id:"date",    bn:"তারিখ",     en:"Date",     color:"#e53935", ic:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'},
- {id:"time",    bn:"সময়",      en:"Time",     color:"#1e88e5", ic:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'},
- {id:"select",  bn:"ড্রপডাউন",  en:"Select",   color:"#43a047", ic:'<path d="M4 6h16M4 12h16M4 18h10"/>'},
- {id:"checkbox",bn:"চেকবক্স",   en:"Checkbox", color:"#43a047", ic:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5.5"/>'},
- {id:"photo",   bn:"ছবি",       en:"Photo",    color:"#1e88e5", ic:'<rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M3 17l5-4 4 3 3-2 6 5"/>'},
- {id:"draw",    bn:"ড্রয়িং",   en:"Draw",     color:"#5e35b1", ic:'<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/>'},
- {id:"audio",   bn:"ভয়েস",     en:"Audio",    color:"#00897b", ic:'<path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 1 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'},
- {id:"location",bn:"লোকেশন",    en:"Location", color:"#43a047", ic:'<path d="M12 21s-7-5.6-7-11a7 7 0 1 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/>'},
- {id:"phone",   bn:"ফোন",       en:"Phone",    color:"#43a047", ic:'<path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2z"/>'},
- {id:"barcode", bn:"বারকোড",    en:"Barcode",  color:"#37474f", ic:'<path d="M4 5v14M8 5v14M12 5v9M16 5v14M20 5v14"/>'},
- {id:"sign",    bn:"সই",        en:"Signature",color:"#6a1b9a", ic:'<path d="M3 17c3-6 5-9 6.5-9 1.2 0 1 2-.5 4.5C7.6 14.6 6 16 8 16c3 0 9-5 13-5M3 21h18"/>'}
+ {id:"text",    bn:"লেখা",      en:"Notes",    color:"#b0bec5", ic:'<path d="M6 4v16M6 4h7"/>'},
+ {id:"link",    bn:"লিংক",      en:"Link",     color:"#ef5350", ic:'<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 1 0-6-6l-1.5 1.5M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 1 0 6 6L12.5 17.5"/>'},
+ {id:"number",  bn:"সংখ্যা",    en:"Number",   color:"#64b5f6", ic:'<path d="M9 5L7 19M17 5l-2 14M4 9h17M3 15h17"/>'},
+ {id:"amount",  bn:"টাকা",      en:"Amount",   color:"#81c784", ic:'<path d="M12 3v18M16.5 6.5c-.8-1-2.4-1.5-4.5-1.5-2.8 0-4.5 1.3-4.5 3.2 0 4.6 9.3 2.4 9.3 7 0 2-1.9 3.3-4.8 3.3-2.2 0-4-.7-4.9-1.9"/>'},
+ {id:"formula", bn:"ফর্মুলা",   en:"Formula",  color:"#64b5f6", ic:'<path d="M17 4H8l6 8-6 8h9"/>'},
+ {id:"date",    bn:"তারিখ",     en:"Date",     color:"#ef5350", ic:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'},
+ {id:"time",    bn:"সময়",      en:"Time",     color:"#64b5f6", ic:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'},
+ {id:"select",  bn:"ড্রপডাউন",  en:"Select",   color:"#81c784", ic:'<path d="M4 6h16M4 12h16M4 18h10"/>'},
+ {id:"checkbox",bn:"চেকবক্স",   en:"Checkbox", color:"#81c784", ic:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5.5"/>'},
+ {id:"photo",   bn:"ছবি",       en:"Photo",    color:"#64b5f6", ic:'<rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M3 17l5-4 4 3 3-2 6 5"/>'},
+ {id:"draw",    bn:"ড্রয়িং",   en:"Draw",     color:"#b39ddb", ic:'<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/>'},
+ {id:"audio",   bn:"ভয়েস",     en:"Audio",    color:"#4db6ac", ic:'<path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 1 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'},
+ {id:"location",bn:"লোকেশন",    en:"Location", color:"#81c784", ic:'<path d="M12 21s-7-5.6-7-11a7 7 0 1 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/>'},
+ {id:"phone",   bn:"ফোন",       en:"Phone",    color:"#81c784", ic:'<path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2z"/>'},
+ {id:"barcode", bn:"বারকোড",    en:"Barcode",  color:"#b0bec5", ic:'<path d="M4 5v14M8 5v14M12 5v9M16 5v14M20 5v14"/>'},
+ {id:"sign",    bn:"সই",        en:"Signature",color:"#ce93d8", ic:'<path d="M3 17c3-6 5-9 6.5-9 1.2 0 1 2-.5 4.5C7.6 14.6 6 16 8 16c3 0 9-5 13-5M3 21h18"/>'}
 ];
 function typeMeta(id){ for(var i=0;i<COL_TYPES.length;i++) if(COL_TYPES[i].id===id) return COL_TYPES[i]; return COL_TYPES[0]; }
 function typeIcon(id,size){ var m=typeMeta(id); return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="'+m.color+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:'+(size||21)+'px;height:'+(size||21)+'px;">'+m.ic+'</svg>'; }
+var TYPE_LABEL = {text:"Text", number:"Number", amount:"Amount", formula:"Formula", date:"Date", time:"Time", select:"Selectable", checkbox:"Checkbox", photo:"Image", draw:"Drawing", audio:"Audio", location:"Location", phone:"Phone", link:"Link", barcode:"Barcode", sign:"Signature"};
 var SVG_SEARCH = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>';
 var SVG_SORT = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v13M4 14l3 3 3-3M17 20V7M14 10l3-3 3 3"/></svg>';
 var SVG_DL = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></svg>';
+var SVG_REFRESH = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v4h-4"/></svg>';
 
 var I18N = {
- bn:{tagline:"টেবিল নোটস — মোবাইল এক্সেল",login:"লগইন করুন",loginSub:"আপনার মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে ঢুকুন",mobile:"মোবাইল নম্বর",password:"পাসওয়ার্ড",loginBtn:"লগইন",allTables:"All Tables",searchTables:"টেবিল খুঁজুন…",newTable:"নতুন টেবিল",noTables:"এখনো কোনো টেবিল নেই",noTablesSub:"নিচের হলুদ + বাটনে চাপ দিয়ে প্রথম টেবিল বানান",rows:"সারি",cols:"কলাম",addRow:"সারি যোগ",addViaForm:"ফর্ম দিয়ে যোগ করুন",addCol:"কলাম যোগ",searchRows:"খুঁজুন…",filter:"ফিল্টার",total:"মোট",enteredBy:"এন্ট্রি",save:"সেভ করুন",cancel:"বাতিল",del:"ডিলিট",edit:"এডিট",ok:"OK",settings:"সেটিংস",users:"ইউজার ম্যানেজমেন্ট",logout:"লগআউট",profile:"আমার প্রোফাইল",backup:"ব্যাকআপ (Export / Import)",company:"কোম্পানির নাম",wrongLogin:"মোবাইল নম্বর বা পাসওয়ার্ড ভুল",inactive:"এই অ্যাকাউন্টটি বন্ধ আছে — Owner-এর সাথে যোগাযোগ করুন"},
- en:{tagline:"Table Notes — Mobile Excel",login:"Sign in",loginSub:"Enter your mobile number and password",mobile:"Mobile number",password:"Password",loginBtn:"Sign In",allTables:"All Tables",searchTables:"Search tables…",newTable:"New Table",noTables:"No tables yet",noTablesSub:"Tap the yellow + button below to create your first table",rows:"rows",cols:"columns",addRow:"Add Row",addViaForm:"Add via Form",addCol:"Add Column",searchRows:"Search…",filter:"Filter",total:"Total",enteredBy:"By",save:"Save",cancel:"Cancel",del:"Delete",edit:"Edit",ok:"OK",settings:"Settings",users:"User Management",logout:"Log out",profile:"My Profile",backup:"Backup (Export / Import)",company:"Company name",wrongLogin:"Wrong mobile number or password",inactive:"This account is disabled — contact the Owner"}
+ bn:{login:"লগইন করুন",allTables:"All Tables",searchTables:"টেবিল খুঁজুন…",newTable:"নতুন টেবিল",noTables:"এখনো কোনো টেবিল নেই",noTablesSub:"নিচের পেন্সিল বাটনে চাপ দিয়ে প্রথম টেবিল বানান",rows:"সারি",cols:"কলাম",addRow:"সারি যোগ",addViaForm:"ফর্ম দিয়ে যোগ করুন",addCol:"কলাম যোগ",searchRows:"খুঁজুন…",filter:"Filter",total:"মোট",enteredBy:"এন্ট্রি",save:"সেভ করুন",cancel:"বাতিল",del:"ডিলিট",edit:"এডিট",ok:"OK",settings:"Settings",logout:"Sign Out",profile:"আমার প্রোফাইল",backup:"Backup Tables",company:"কোম্পানির নাম",inactive:"এই অ্যাকাউন্টটি বন্ধ আছে — Owner-এর সাথে যোগাযোগ করুন"},
+ en:{login:"Sign in",allTables:"All Tables",searchTables:"Search tables…",newTable:"New Table",noTables:"No tables yet",noTablesSub:"Tap the pencil button below to create your first table",rows:"rows",cols:"columns",addRow:"Add Row",addViaForm:"Add via Form",addCol:"Add Column",searchRows:"Search…",filter:"Filter",total:"Total",enteredBy:"By",save:"Save",cancel:"Cancel",del:"Delete",edit:"Edit",ok:"OK",settings:"Settings",logout:"Sign Out",profile:"My Profile",backup:"Backup Tables",company:"Company name",inactive:"This account is disabled — contact the Owner"}
 };
 var lang = "bn";
 function t(k){ return (I18N[lang] && I18N[lang][k]) || I18N.bn[k] || k; }
@@ -279,32 +330,38 @@ function applyI18n(){ document.querySelectorAll("[data-i18n]").forEach(function(
 /* ---------------- State ---------------- */
 function uid(){ return "id" + Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
 function seedDB(){
- return { v:2, updatedAt:0,
+ return { v:3, updatedAt:0,
   settings:{ company:"TourBuzz BD", logo:"" },
   folders:["General"],
-  users:[{ id:uid(), name:"Delowar Hosain", mobile:"01850599232", password:"2026", role:"Owner", active:true, photo:"" }],
+  users:[],
   tables:[] };
 }
 var DB = null;
 function migrateDB(){
  if(!DB.settings) DB.settings = {company:"TourBuzz BD", logo:""};
  if(!Array.isArray(DB.folders) || !DB.folders.length) DB.folders = ["General"];
+ if(!Array.isArray(DB.users)) DB.users = [];
+ DB.users = DB.users.filter(function(u){ return u && u.email; });   /* drop old mobile/password accounts */
+ DB.users.forEach(function(u){ if(!u.name) u.name = u.email; if(u.active===undefined) u.active = true; if(!u.role) u.role = "Staff"; });
+ if(!Array.isArray(DB.tables)) DB.tables = [];
  DB.tables.forEach(function(tb){
    if(!tb.folder || DB.folders.indexOf(tb.folder)<0) tb.folder = DB.folders[0];
    if(!Array.isArray(tb.savedFilters)) tb.savedFilters = [];
+   if(!tb.updatedAt) tb.updatedAt = tb.createdAt || Date.now();
    tb.cols.forEach(function(c){ if(c.type==="formula" && c.formula && c.formula.a!==undefined && !c.formula.tokens){ c.formula = { tokens:[{t:"col",i:c.formula.a},{t:"op",v:c.formula.op},{t:"col",i:c.formula.b}] }; } });
  });
 }
-function loadDB(){ try{ var raw = localStorage.getItem(LS_KEY); if(raw){ DB = JSON.parse(raw); if(DB && DB.users){ migrateDB(); return; } } }catch(e){} DB = seedDB(); saveDB(false); }
+function loadDB(){ try{ var raw = localStorage.getItem(LS_KEY); if(raw){ DB = JSON.parse(raw); if(DB && DB.tables){ migrateDB(); return; } } }catch(e){} DB = seedDB(); saveDB(false); }
 var pushTimer = null;
 function saveDB(push){
  DB.updatedAt = Date.now();
+ if(curTableId){ var tb0 = findTable(curTableId); if(tb0) tb0.updatedAt = Date.now(); }
  try{ localStorage.setItem(LS_KEY, JSON.stringify(DB)); }catch(e){ toast(L("স্টোরেজ ভরে গেছে — বড় ছবি/অডিও কমান","Storage full — reduce large photos/audio")); }
  if(push !== false) schedulePush();
 }
 var session = null;
 try{ session = JSON.parse(localStorage.getItem(SES_KEY) || "null"); }catch(e){}
-function me(){ if(!session || !DB) return null; for(var i=0;i<DB.users.length;i++) if(DB.users[i].id===session.uid) return DB.users[i]; return null; }
+function me(){ if(!session || !DB || !session.email) return null; for(var i=0;i<DB.users.length;i++) if(DB.users[i].email===session.email) return DB.users[i]; return null; }
 function isOwner(){ var u=me(); return u && u.role==="Owner"; }
 function isManager(){ var u=me(); return u && (u.role==="Owner" || u.role==="Manager"); }
 function canDeleteTable(){ return isOwner(); }
@@ -312,8 +369,9 @@ function canDeleteTable(){ return isOwner(); }
 /* ---------------- UI helpers ---------------- */
 var $ = function(id){ return document.getElementById(id); };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
-function mediaSrc(v){ v = String(v==null?"":v); return v.indexOf("data:")===0 ? esc(v) : ""; }
+function mediaSrc(v){ v = String(v==null?"":v); return (v.indexOf("data:")===0 || v.indexOf("https://")===0) ? esc(v) : ""; }
 function toast(msg){ var el=$("toast"); el.textContent=msg; el.style.display="block"; clearTimeout(el._h); el._h=setTimeout(function(){ el.style.display="none"; },2600); }
+function syncToast(){ toast("Data syncing in background"); }
 function openSheet(html){ $("sheet").innerHTML = html; $("overlay").classList.add("open"); }
 function closeSheet(){ $("overlay").classList.remove("open"); stopRec(); }
 function openDialog(html){ $("dialogBox").innerHTML = html; $("doverlay").classList.add("open"); }
@@ -331,29 +389,66 @@ function nameDialog(title, defVal, okLabel, cb){
 }
 window.closeSheet = closeSheet; window.closeDialog = closeDialog;
 function bnNum(n){ if(lang!=="bn") return String(n); return String(n).replace(/\d/g, function(d){ return "০১২৩৪৫৬৭৮৯"[+d]; }); }
+function timeAgo(ts){
+ if(!ts) return "";
+ var s = Math.max(0, Math.floor((Date.now()-ts)/1000));
+ if(s < 45) return L("এইমাত্র","Just now");
+ if(s < 90) return bnNum(1) + L(" মিনিট আগে"," minute ago");
+ var m = Math.floor(s/60);
+ if(m < 60) return bnNum(m) + L(" মিনিট আগে"," minutes ago");
+ var h = Math.floor(m/60);
+ if(h < 24) return bnNum(h) + L(" ঘণ্টা আগে"," hours ago");
+ var d = Math.floor(h/24);
+ if(d < 30) return bnNum(d) + L(" দিন আগে"," days ago");
+ return new Date(ts).toLocaleDateString();
+}
 </script>
 <script>
 "use strict";
 /* ---------------- Templates ---------------- */
 function F(a,op,b){ return { tokens:[{t:"col",i:a},{t:"op",v:op},{t:"col",i:b}] }; }
 function tplCols(defs){ return defs.map(function(d){ return {id:uid(), name:d[0], type:d[1], options:d[2]||[], formula:d[3]||null}; }); }
+function TPI(path, color){ return '<svg viewBox="0 0 24 24" fill="none" stroke="'+color+'" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>'; }
 var TEMPLATES = [
- {key:"guest", bn:"গেস্ট লিস্ট", en:"Guest List", cat:"tour", bg:"#e3f2fd", ic:"phone", cols:function(){ return tplCols([["গেস্টের নাম","text"],["মোবাইল","phone"],["সিট নম্বর","text"],["মোট টাকা","amount"],["জমা","amount"],["বাকি","formula",[],F(3,"-",4)],["তারিখ","date"],["ঠিকানা","location"]]); }},
- {key:"collection", bn:"কালেকশন হিসাব", en:"Collection Sheet", cat:"tour", bg:"#e8f5e9", ic:"checkbox", cols:function(){ return tplCols([["নাম","text"],["মোবাইল","phone"],["মোট","amount"],["জমা","amount"],["বাকি","formula",[],F(2,"-",3)],["পেমেন্ট হয়েছে","checkbox"],["সই","sign"]]); }},
- {key:"expense", bn:"খরচ হিসাব", en:"Expense Tracker", cat:"tour", bg:"#fff3e0", ic:"amount", cols:function(){ return tplCols([["খরচের বিবরণ","text"],["তারিখ","date"],["টাকার পরিমাণ","amount"],["ক্যাটাগরি","select",["খাবার","পরিবহন","হোটেল","অন্যান্য"]],["রসিদ ছবি","photo"]]); }},
- {key:"tourlist", bn:"ট্যুর লিস্ট", en:"Tour List", cat:"tour", bg:"#f3e5f5", ic:"date", cols:function(){ return tplCols([["ট্যুরের নাম","text"],["তারিখ","date"],["যাত্রী সংখ্যা","number"],["প্রতি সিট ভাড়া","amount"],["মোট আয়","formula",[],F(2,"*",3)],["নোট","text"]]); }},
- {key:"blank", bn:"ফাঁকা টেবিল", en:"Blank Table", cat:"general", bg:"#eceff1", ic:"text", cols:function(){ return tplCols([["নোট","text"],["সংখ্যা","number"]]); }},
- {key:"task", bn:"কাজের লিস্ট", en:"Task List", cat:"general", bg:"#e0f2f1", ic:"checkbox", cols:function(){ return tplCols([["কাজ","text"],["তারিখ","date"],["সময়","time"],["হয়ে গেছে","checkbox"]]); }},
- {key:"contact", bn:"যোগাযোগ লিস্ট", en:"Contact List", cat:"general", bg:"#e8eaf6", ic:"phone", cols:function(){ return tplCols([["নাম","text"],["মোবাইল","phone"],["ঠিকানা","location"],["নোট","text"]]); }}
+ {key:"grid3", en:"3x3 Table", bn:"3x3 Table", cat:"personal", icon:TPI('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10M15 10v10M3 15h18"/>',"#64b5f6"), cols:function(){ return tplCols([["Column 1","text"],["Column 2","text"],["Column 3","text"]]); }, samples:[["","",""],["","",""]]},
+ {key:"simplelist", en:"Simple List", bn:"Simple List", cat:"personal", icon:TPI('<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01" stroke-width="2.6"/>',"#4db6ac"), cols:function(){ return tplCols([["Item","text"],["Quantity","number"],["Done","checkbox"]]); }, samples:[["Milk","2",""],["Bread","1",""]]},
+ {key:"tasks", en:"Tasks To Do", bn:"Tasks To Do", cat:"personal", icon:TPI('<path d="M4 6h11M4 12h11M4 18h7"/><path d="M17.5 5l2 2 3.5-4M17.5 15l4 4M21.5 15l-4 4" stroke="#66bb6a"/>',"#e0e0e0"), cols:function(){ return tplCols([["Time","time"],["Priority","select",["Priority 1","Priority 2","Priority 3"]],["Due Date","date"],["Task","text"],["Completed","checkbox"],["Notes","text"],["Task Picture","photo"]]); }, samples:[["09:00","Priority 1","2026-03-11"],["010:00","Priority 2","2026-03-12"]]},
+ {key:"contacts", en:"Contacts", bn:"Contacts", cat:"personal", icon:TPI('<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',"#64b5f6"), cols:function(){ return tplCols([["Name","text"],["Mobile","phone"],["Email","text"],["Address","location"],["Notes","text"]]); }, samples:[["Rahim Uddin","01700000000",""],["Karim Sheikh","01800000000",""]]},
+ {key:"passwords", en:"Passwords", bn:"Passwords", cat:"personal", icon:TPI('<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.6"/>',"#81c784"), cols:function(){ return tplCols([["Website / App","text"],["Username","text"],["Password","text"],["Notes","text"]]); }, samples:[["Facebook","","",""],["Gmail","","",""]]},
+ {key:"agenda", en:"Agenda", bn:"Agenda", cat:"personal", icon:TPI('<path d="M5 3h13a1 1 0 0 1 1 1v17l-3-2-2.5 2L11 19l-3 2V4a1 1 0 0 1 1-1z"/><path d="M9 8h6M9 12h6"/>',"#4db6ac"), cols:function(){ return tplCols([["Date","date"],["Time","time"],["Event","text"],["Place","location"],["Notes","text"]]); }, samples:[["2026-03-11","10:00","Team Meeting",""]]},
+ {key:"timetracker", en:"Task Time Tracker", bn:"Task Time Tracker", cat:"personal", icon:TPI('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2.5h6"/>',"#ba68c8"), cols:function(){ return tplCols([["Task","text"],["Date","date"],["Start Time","time"],["End Time","time"],["Notes","text"]]); }, samples:[["Design work","2026-03-11","09:00","11:30",""]]},
+ {key:"investments", en:"Investments", bn:"Investments", cat:"accounting", icon:TPI('<path d="M4 17l5-6 4 3 6-8" stroke="#81c784"/><path d="M15 6h4v4" stroke="#81c784"/><path d="M7 21h13" stroke="#81c784"/>',"#81c784"), cols:function(){ return tplCols([["Investment Name","text"],["Date","date"],["Amount Invested","amount"],["Current Value","amount"],["Profit / Loss","formula",[],F(3,"-",2)]]); }, samples:[["Bank DPS","2026-01-01","50000","52000"]]},
+ {key:"medical", en:"Medical Record", bn:"Medical Record", cat:"personal", icon:TPI('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>',"#ef5350"), cols:function(){ return tplCols([["Patient Name","text"],["Date","date"],["Doctor","text"],["Symptoms","text"],["Medicine","text"],["Report Photo","photo"]]); }, samples:[["","","","","",""]]},
+ {key:"grocery", en:"Grocery List", bn:"Grocery List", cat:"personal", icon:TPI('<path d="M4 8h16l-1.3 11a2 2 0 0 1-2 1.8H7.3a2 2 0 0 1-2-1.8L4 8z"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/>',"#f06292"), cols:function(){ return tplCols([["Item","text"],["Quantity","number"],["Unit","select",["kg","litre","piece","packet","dozen"]],["Price","amount"],["Bought","checkbox"]]); }, samples:[["Rice","5","kg","350",""],["Oil","2","litre","380",""]]},
+ {key:"address", en:"Address Register", bn:"Address Register", cat:"personal", icon:TPI('<path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M12 20s-3-2.2-3-4.4A3 3 0 0 1 12 12.6a3 3 0 0 1 3 3c0 2.2-3 4.4-3 4.4z" stroke="#ffb74d"/>',"#ffb74d"), cols:function(){ return tplCols([["Name","text"],["Mobile","phone"],["Address","location"],["City","text"],["Notes","text"]]); }, samples:[["","","","",""]]},
+ {key:"fd", en:"FD Register", bn:"FD Register", cat:"accounting", icon:TPI('<circle cx="12" cy="12" r="8.5"/><path d="M12 7v10M15 9.2c-.6-.8-1.7-1.2-3-1.2-1.9 0-3 .9-3 2.1 0 3 6 1.6 6 4.6 0 1.3-1.3 2.1-3 2.1-1.4 0-2.6-.5-3.2-1.3"/>',"#ffd54f"), cols:function(){ return tplCols([["Bank","text"],["FD Number","text"],["Start Date","date"],["Maturity Date","date"],["Amount","amount"],["Interest Rate %","number"]]); }, samples:[["","","","","",""]]},
+ {key:"restaurant", en:"Restaurant Guide", bn:"Restaurant Guide", cat:"business", icon:TPI('<path d="M5 21V8.5A3.5 3.5 0 0 1 12 8.5V21"/><path d="M12 5a3.5 3.5 0 0 1 7 0v16" stroke="#64b5f6"/><path d="M5 21h14" stroke="#64b5f6"/>',"#ff8a65"), cols:function(){ return tplCols([["Restaurant","text"],["Location","location"],["Cuisine","select",["Bangladeshi","Chinese","Thai","Fast Food","Indian","Other"]],["Rating (1-5)","number"],["Must Try Dish","text"],["Photo","photo"]]); }, samples:[["","","","","",""]]},
+ {key:"vaccination", en:"Kids Vaccination", bn:"Kids Vaccination", cat:"personal", icon:TPI('<path d="M12 21s-7-4.6-9.3-9A5.2 5.2 0 0 1 12 6.4a5.2 5.2 0 0 1 9.3 5.6C19 16.4 12 21 12 21z"/>',"#f48fb1"), cols:function(){ return tplCols([["Child Name","text"],["Vaccine","text"],["Date Given","date"],["Next Date","date"],["Doctor / Clinic","text"],["Notes","text"]]); }, samples:[["","","","","",""]]},
+ {key:"locker", en:"Locker Details", bn:"Locker Details", cat:"personal", icon:TPI('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16M3 12h18"/><circle cx="6" cy="8" r=".6"/><circle cx="12" cy="8" r=".6"/><circle cx="18" cy="8" r=".6"/>',"#90a4ae"), cols:function(){ return tplCols([["Bank","text"],["Branch","text"],["Locker Number","text"],["Key Number","text"],["Renewal Date","date"]]); }, samples:[["","","","",""]]},
+ {key:"vacation", en:"Vacation Expense Report", bn:"Vacation Expense", cat:"accounting", icon:TPI('<path d="M2.5 12l19-8-6 8 6 8-19-8z"/><path d="M9.5 13.5L21.5 4"/>',"#4db6ac"), cols:function(){ return tplCols([["Date","date"],["Expense Details","text"],["Category","select",["Transport","Hotel","Food","Ticket","Shopping","Other"]],["Amount","amount"],["Receipt Photo","photo"]]); }, samples:[["2026-03-11","Bus ticket","Transport","1200",""]]},
+ {key:"documents", en:"Personal Documents", bn:"Personal Documents", cat:"personal", icon:TPI('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.8 16.5a3 3 0 0 1 5.4 0M14 9.5h5M14 13h5"/>',"#a1887f"), cols:function(){ return tplCols([["Document Name","text"],["Document Number","text"],["Issue Date","date"],["Expiry Date","date"],["Photo","photo"]]); }, samples:[["NID","","","",""]]},
+ {key:"carmaint", en:"Car / Bike Maintenance", bn:"Car / Bike Maintenance", cat:"personal", icon:TPI('<path d="M4 16l1.7-5.2A2 2 0 0 1 7.6 9.5h8.8a2 2 0 0 1 1.9 1.3L20 16"/><rect x="3" y="16" width="18" height="3.5" rx="1"/><circle cx="7.5" cy="19.5" r="1.4"/><circle cx="16.5" cy="19.5" r="1.4"/>',"#f06292"), cols:function(){ return tplCols([["Vehicle","text"],["Date","date"],["Service Details","text"],["Cost","amount"],["Next Service","date"],["Bill Photo","photo"]]); }, samples:[["","","","","",""]]},
+ {key:"clothes", en:"Clothes Collection", bn:"Clothes Collection", cat:"personal", icon:TPI('<path d="M9 4L4 7l2 3 2-1v11h8V9l2 1 2-3-5-3a3 3 0 0 1-6 0z"/>',"#ff8a65"), cols:function(){ return tplCols([["Item","text"],["Size","select",["S","M","L","XL","XXL"]],["Color","text"],["Price","amount"],["Photo","photo"]]); }, samples:[["Panjabi","L","","1200",""]]},
+ {key:"photography", en:"Photography", bn:"Photography", cat:"business", icon:TPI('<rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.6"/><path d="M8.5 7l1.2-2.5h4.6L15.5 7"/>',"#ba68c8"), cols:function(){ return tplCols([["Client Name","text"],["Mobile","phone"],["Event Date","date"],["Package","amount"],["Advance","amount"],["Due","formula",[],F(3,"-",4)],["Photo","photo"]]); }, samples:[["","","","","",""]]},
+ {key:"books", en:"Book Collection", bn:"Book Collection", cat:"personal", icon:TPI('<path d="M5 4a2 2 0 0 1 2-2h13v16H7a2 2 0 0 0-2 2V4z"/><path d="M5 18a2 2 0 0 1 2-2h13"/>',"#ffb74d"), cols:function(){ return tplCols([["Book Name","text"],["Author","text"],["Genre","select",["Novel","Poetry","History","Science","Religion","Other"]],["Price","amount"],["Read","checkbox"]]); }, samples:[["","","","",""]]},
+ {key:"carbuy", en:"Car Buying", bn:"Car Buying", cat:"business", icon:TPI('<path d="M4 16l1.7-5.2A2 2 0 0 1 7.6 9.5h8.8a2 2 0 0 1 1.9 1.3L20 16"/><rect x="3" y="16" width="18" height="3.5" rx="1"/><circle cx="7.5" cy="19.5" r="1.4"/><circle cx="16.5" cy="19.5" r="1.4"/>',"#4db6ac"), cols:function(){ return tplCols([["Car Model","text"],["Year","number"],["Price","amount"],["Seller Mobile","phone"],["Notes","text"]]); }, samples:[["","","","",""]]},
+ {key:"invoice", en:"Sales Invoice", bn:"Sales Invoice", cat:"business", icon:TPI('<path d="M6 2.5h13V21l-3.2-2-3.3 2-3.3-2L6 21V2.5z"/><path d="M9.5 7h6M9.5 11h6M9.5 15h3.5"/>',"#64b5f6"), cols:function(){ return tplCols([["Invoice No","text"],["Date","date"],["Customer","text"],["Mobile","phone"],["Product","text"],["Quantity","number"],["Price","amount"],["Total","formula",[],F(5,"*",6)],["Paid","amount"],["Due","formula",[],F(7,"-",8)]]); }, samples:[["INV-1","2026-03-11","","","","2","500","","500",""]]},
+ {key:"money", en:"Money Received", bn:"Money Received", cat:"accounting", icon:TPI('<path d="M3 15.5c3.5 0 5-1 6.5-3L12 10l2.5 2.5c1.5 2 3 3 6.5 3"/><circle cx="17.5" cy="5.5" r="3.2" stroke="#81c784"/><path d="M17.5 4v3M16.3 4.8c.3-.3.8-.5 1.2-.5.8 0 1.3.4 1.3.9" stroke="#81c784"/>',"#81c784"), cols:function(){ return tplCols([["Date","date"],["Received From","text"],["Amount","amount"],["Method","select",["Cash","bKash","Nagad","Bank"]],["Notes","text"]]); }, samples:[["2026-03-11","","5000","Cash",""]]},
+ {key:"guest", en:"Guest List", bn:"গেস্ট লিস্ট", cat:"tour", icon:TPI('<path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2z"/>',"#64b5f6"), cols:function(){ return tplCols([["গেস্টের নাম","text"],["মোবাইল","phone"],["সিট নম্বর","text"],["মোট টাকা","amount"],["জমা","amount"],["বাকি","formula",[],F(3,"-",4)],["তারিখ","date"],["ঠিকানা","location"]]); }, samples:[["আব্দুল করিম","01700000000","A1","3000","2000"]]},
+ {key:"collection", en:"Collection Sheet", bn:"কালেকশন হিসাব", cat:"tour", icon:TPI('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5.5"/>',"#81c784"), cols:function(){ return tplCols([["নাম","text"],["মোবাইল","phone"],["মোট","amount"],["জমা","amount"],["বাকি","formula",[],F(2,"-",3)],["পেমেন্ট হয়েছে","checkbox"],["সই","sign"]]); }, samples:[["","","3000","3000"]]},
+ {key:"expense", en:"Expense Tracker", bn:"খরচ হিসাব", cat:"tour", icon:TPI('<path d="M12 3v18M16.5 6.5c-.8-1-2.4-1.5-4.5-1.5-2.8 0-4.5 1.3-4.5 3.2 0 4.6 9.3 2.4 9.3 7 0 2-1.9 3.3-4.8 3.3-2.2 0-4-.7-4.9-1.9"/>',"#ffb74d"), cols:function(){ return tplCols([["খরচের বিবরণ","text"],["তারিখ","date"],["টাকার পরিমাণ","amount"],["ক্যাটাগরি","select",["খাবার","পরিবহন","হোটেল","অন্যান্য"]],["রসিদ ছবি","photo"]]); }, samples:[["বাস ভাড়া","2026-03-11","5000","পরিবহন",""]]},
+ {key:"tourlist", en:"Tour List", bn:"ট্যুর লিস্ট", cat:"tour", icon:TPI('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',"#ce93d8"), cols:function(){ return tplCols([["ট্যুরের নাম","text"],["তারিখ","date"],["যাত্রী সংখ্যা","number"],["প্রতি সিট ভাড়া","amount"],["মোট আয়","formula",[],F(2,"*",3)],["নোট","text"]]); }, samples:[["কক্সবাজার ট্যুর","2026-03-15","40","3000"]]},
+ {key:"blank", en:"Blank Table", bn:"Blank Table", cat:"personal", icon:TPI('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10M15 10v10M3 15h18"/>',"#90a4ae"), cols:function(){ return tplCols([["Notes","text"],["Number","number"]]); }, samples:[["",""]]}
 ];
-function makeTable(name, cols, folder){ return { id:uid(), name:name, cols:cols, rows:[], folder:folder || currentFolderForNew(), savedFilters:[], createdBy:(me()||{}).name||"", createdAt:Date.now() }; }
+var TPL_CATS = [ {id:"all", bn:"All", en:"All"}, {id:"personal", bn:"Personal", en:"Personal"}, {id:"accounting", bn:"Accounting", en:"Accounting"}, {id:"business", bn:"Business Records", en:"Business Records"}, {id:"tour", bn:"Tour", en:"Tour"} ];
+function makeTable(name, cols, folder){ return { id:uid(), name:name, cols:cols, rows:[], folder:folder || currentFolderForNew(), savedFilters:[], createdBy:(me()||{}).name||"", createdAt:Date.now(), updatedAt:Date.now() }; }
 function findTable(id){ for(var i=0;i<DB.tables.length;i++) if(DB.tables[i].id===id) return DB.tables[i]; return null; }
 function currentFolderForNew(){ return homeFolder!=="ALL" ? homeFolder : DB.folders[0]; }
 var TAG_COLORS = ["#f8bbd0","#ffe0b2","#c8e6c9","#bbdefb","#e1bee7","#b2dfdb","#fff9c4","#d7ccc8"];
 function tagColor(name){ var s=0; for(var i=0;i<name.length;i++) s+=name.charCodeAt(i); return TAG_COLORS[s%TAG_COLORS.length]; }
 
 /* ---------------- Navigation state ---------------- */
-var view = { name:"home" };           // home | new | table | form | filter | preview
+var view = { name:"home" };           // home | new | setup | table | form | filter | preview
 var curTableId = null;
 var homeFolder = "ALL", homeSearchOpen = false, homeQuery = "", homeSort = "recent";
 var rowSearch = "", rowSearchOpen = false, sortState = null, filterState = {}, rangeFilter = null;
@@ -361,270 +456,11 @@ var tablePage = 1, pageSize = 10;
 var formCtx = null;                   // {tb, row, isNew}
 var filterFocusCol = null;
 var pdfCtx = null;                    // {tb, opts}
-var newTplQuery = "";
+var newTplQuery = "", newCat = "all", aiMode = "describe";
+var setupCtx = null;                  // {tplKey, name, cols:[{...,on}], samples, folder, withSamples, scanImg}
 
 function goHome(){ view={name:"home"}; curTableId=null; render(); window.scrollTo(0,0); }
 function openTable(id){ curTableId=id; view={name:"table"}; rowSearch=""; rowSearchOpen=false; sortState=null; filterState={}; rangeFilter=null; tablePage=1; render(); window.scrollTo(0,0); }
-
-/* ---------------- Header ---------------- */
-function renderHeader(){
- var hb = $("topbar"); var h = "";
- if(view.name==="home"){
-   h = '<button class="icon-btn" id="hDrawer" aria-label="Menu">☰</button>'
-     + '<button class="ttl-btn" id="hFolderBtn">'+esc(homeFolder==="ALL" ? t("allTables") : homeFolder)+' <span style="font-size:12px;">▾</span></button>'
-     + '<span style="flex:1"></span>'
-     + '<button class="icon-btn" id="hSearch" aria-label="Search">'+SVG_SEARCH+'</button>'
-     + '<button class="icon-btn" id="hSort" aria-label="Sort">'+SVG_SORT+'</button>'
-     + '<button class="icon-btn" id="hMenu" aria-label="Menu">⋮</button>';
- } else if(view.name==="new"){
-   h = '<button class="icon-btn" id="hBack" aria-label="Back">←</button><div class="ttl">'+L("নতুন টেবিল","New Table")+'</div>';
- } else if(view.name==="table"){
-   var tb = findTable(curTableId);
-   h = '<button class="icon-btn" id="hBack" aria-label="Back">←</button><div class="ttl">'+esc(tb?tb.name:"")+'</div>'
-     + '<button class="icon-btn" id="hSearch" aria-label="Search">'+SVG_SEARCH+'</button>'
-     + '<button class="icon-btn" id="hTMenu" aria-label="Menu">⋮</button>';
- } else if(view.name==="form"){
-   h = '<button class="icon-btn" id="hBack" aria-label="Close">✕</button><div class="ttl" style="font-size:16.5px;">'+(formCtx && formCtx.isNew ? L("All Columns - নতুন সারি","All Columns - Add New Row") : L("All Columns - সারি এডিট","All Columns - Edit Row"))+'</div>'
-     + '<button class="icon-btn" id="hFormSave" aria-label="Save">✓</button>';
- } else if(view.name==="filter"){
-   h = '<button class="icon-btn" id="hBack" aria-label="Back">←</button><div class="ttl">'+t("filter")+'</div>';
- } else if(view.name==="preview"){
-   h = '<button class="icon-btn" id="hBack" aria-label="Back">←</button><div class="ttl">Preview</div>'
-     + '<button class="icon-btn" id="hPdfDl" aria-label="Save as PDF">'+SVG_DL+'</button>';
- }
- hb.innerHTML = h;
- var b;
- if((b=$("hDrawer"))) b.onclick = openDrawer;
- if((b=$("hFolderBtn"))) b.onclick = folderPickerSheet;
- if((b=$("hMenu"))) b.onclick = homeMenu;
- if((b=$("hSort"))) b.onclick = function(){ homeSort = homeSort==="recent" ? "name" : "recent"; toast(homeSort==="name" ? L("নাম অনুযায়ী সাজানো","Sorted by name") : L("সাম্প্রতিক অনুযায়ী সাজানো","Sorted by recent")); renderHome(); };
- if((b=$("hBack"))) b.onclick = function(){
-   if(view.name==="table" || view.name==="new") goHome();
-   else if(view.name==="form"){ view={name:"table"}; render(); }
-   else if(view.name==="filter"){ view={name:"table"}; render(); }
-   else if(view.name==="preview"){ view={name:"table"}; render(); }
- };
- if(view.name==="home" && (b=$("hSearch"))) b.onclick = function(){ homeSearchOpen=!homeSearchOpen; renderHome(); if(homeSearchOpen) setTimeout(function(){ var i=$("tblSearch"); if(i) i.focus(); },60); };
- if(view.name==="table" && (b=$("hSearch"))) b.onclick = function(){ rowSearchOpen=!rowSearchOpen; renderTable(); if(rowSearchOpen) setTimeout(function(){ var i=$("rowSearch"); if(i) i.focus(); },60); };
- if((b=$("hTMenu"))) b.onclick = tableMenu;
- if((b=$("hFormSave"))) b.onclick = function(){ if(formCtx) saveForm(); };
- if((b=$("hPdfDl"))) b.onclick = function(){ if(pdfCtx) downloadPDF(pdfCtx.tb, pdfCtx.opts); };
-}
-
-/* ---------------- Drawer ---------------- */
-function openDrawer(){
- var u = me(); if(!u) return;
- var h = '<div class="drawer-head"><div style="display:flex;gap:12px;align-items:center;"><span class="avatar" style="width:54px;height:54px;font-size:22px;">'+(u.photo?'<img src="'+mediaSrc(u.photo)+'" alt="">':esc((u.name||"?").charAt(0)))+'</span><div style="min-width:0;"><b style="font-size:17px;">'+esc(u.name)+'</b><br><span style="opacity:.9;font-size:13.5px;">'+esc(u.mobile)+' • '+esc(u.role)+'</span><br><span id="syncDot" style="font-size:12px;opacity:.85;"></span></div></div></div>';
- h += '<nav>'
-   + '<button id="drHome">🗂 '+t("allTables")+'</button>'
-   + '<button id="drProfile">👤 '+t("profile")+'</button>'
-   + (isOwner() ? '<button id="drUsers">👥 '+t("users")+'</button>' : '')
-   + '<button id="drSettings">⚙ '+t("settings")+'</button>'
-   + '<button id="drBackup">💾 '+t("backup")+'</button>'
-   + '<div class="secttl">'+L("ফোল্ডার","Folders")+'</div>';
- DB.folders.forEach(function(f){ h += '<button data-dfolder="'+esc(f)+'">📁 '+esc(f)+' <span style="margin-left:auto;color:var(--muted);font-size:13px;">'+bnNum(DB.tables.filter(function(x){return x.folder===f;}).length)+'</span></button>'; });
- h += '<button id="drLang">🌐 '+(lang==="bn"?"English":"বাংলা")+'</button>'
-   + '<button id="drLogout" style="color:var(--danger);">↪ '+t("logout")+'</button></nav>';
- $("drawer").innerHTML = h;
- $("drawer").classList.add("open"); $("drawerOv").classList.add("open");
- setSync(navigator.onLine);
- $("drHome").onclick = function(){ closeDrawer(); homeFolder="ALL"; goHome(); };
- $("drProfile").onclick = function(){ closeDrawer(); profileSheet(); };
- if(isOwner()) $("drUsers").onclick = function(){ closeDrawer(); usersSheet(); };
- $("drSettings").onclick = function(){ closeDrawer(); settingsSheet(); };
- $("drBackup").onclick = function(){ closeDrawer(); backupSheet(); };
- $("drLang").onclick = function(){ closeDrawer(); toggleLang(); };
- $("drLogout").onclick = function(){ closeDrawer(); doLogout(); };
- document.querySelectorAll("[data-dfolder]").forEach(function(x){ x.onclick = function(){ closeDrawer(); homeFolder = x.getAttribute("data-dfolder"); goHome(); }; });
-}
-function closeDrawer(){ $("drawer").classList.remove("open"); $("drawerOv").classList.remove("open"); }
-$("drawerOv").addEventListener("click", closeDrawer);
-
-/* ---------------- Render master ---------------- */
-function render(){
- var u = me(); if(!u) return;
- renderHeader();
- $("fabBtn").classList.toggle("hidden", view.name!=="home");
- if(view.name==="home") renderHome();
- else if(view.name==="new") renderNew();
- else if(view.name==="table") renderTable();
- else if(view.name==="form") renderForm();
- else if(view.name==="filter") renderFilter();
- else if(view.name==="preview") renderPreview();
- applyI18n();
-}
-
-/* ---------------- Home (All Tables) ---------------- */
-function folderPickerSheet(){
- var h = '<h3>'+L("ফোল্ডার বাছুন","Choose Folder")+'</h3><div class="menu-list">'
-   + '<button data-pick="ALL">🗂 '+t("allTables")+' ('+bnNum(DB.tables.length)+')</button>';
- DB.folders.forEach(function(f){ h += '<button data-pick="'+esc(f)+'">📁 '+esc(f)+' ('+bnNum(DB.tables.filter(function(x){return x.folder===f;}).length)+')</button>'; });
- h += '</div>';
- openSheet(h);
- document.querySelectorAll("[data-pick]").forEach(function(b){ b.onclick = function(){ homeFolder = b.getAttribute("data-pick"); closeSheet(); render(); }; });
-}
-function homeMenu(){
- var h = '<div class="menu-list">'
-  + '<button id="hmNewFolder">📁 + '+L("নতুন ফোল্ডার","New Folder")+'</button>'
-  + (homeFolder!=="ALL" ? '<button id="hmRenameFolder">✎ '+L("ফোল্ডারের নাম বদলান","Rename Folder")+'</button>' : '')
-  + (homeFolder!=="ALL" && DB.folders.length>1 ? '<button id="hmDelFolder" class="danger">🗑 '+L("ফোল্ডার ডিলিট","Delete Folder")+'</button>' : '')
-  + '<button id="hmBackup">💾 '+t("backup")+'</button>'
-  + '<button id="hmSettings">⚙ '+t("settings")+'</button></div>';
- openSheet(h);
- $("hmNewFolder").onclick = function(){ closeSheet(); nameDialog(L("নতুন ফোল্ডার","New Folder"), "", L("তৈরি করুন","Create"), function(name){
-   if(DB.folders.indexOf(name)>-1){ toast(L("এই ফোল্ডার আগেই আছে","Folder already exists")); return; }
-   DB.folders.push(name); saveDB(true); homeFolder=name; render(); toast("✓");
- }); };
- var rf = $("hmRenameFolder"); if(rf) rf.onclick = function(){ var old = homeFolder; closeSheet(); nameDialog(L("ফোল্ডারের নাম বদলান","Rename Folder"), old, t("save"), function(name){
-   DB.folders[DB.folders.indexOf(old)] = name;
-   DB.tables.forEach(function(tb){ if(tb.folder===old) tb.folder=name; });
-   saveDB(true); homeFolder=name; render(); toast("✓");
- }); };
- var df = $("hmDelFolder"); if(df) df.onclick = function(){ var old = homeFolder; confirmSheet(L("ফোল্ডার ডিলিট?","Delete folder?"), '"'+old+'" '+L("ফোল্ডারের টেবিলগুলো প্রথম ফোল্ডারে চলে যাবে।","— its tables will move to the first folder."), t("del"), true, function(){
-   DB.folders = DB.folders.filter(function(f){return f!==old;});
-   DB.tables.forEach(function(tb){ if(tb.folder===old) tb.folder=DB.folders[0]; });
-   saveDB(true); homeFolder="ALL"; render();
- }); };
- $("hmBackup").onclick = function(){ backupSheet(); };
- $("hmSettings").onclick = function(){ settingsSheet(); };
-}
-function renderHome(){
- renderHeader();
- var q = homeQuery.toLowerCase();
- var foldersToShow = homeFolder==="ALL" ? DB.folders : [homeFolder];
- var h = '<div class="search-row'+(homeSearchOpen?" open":"")+'"><input id="tblSearch" type="search" placeholder="'+t("searchTables")+'" value="'+esc(homeQuery)+'"></div>';
- var anyVisible = false;
- foldersToShow.forEach(function(f){
-   var list = DB.tables.filter(function(tb){ return tb.folder===f && (!q || tb.name.toLowerCase().indexOf(q)>-1); });
-   if(homeSort==="name") list = list.slice().sort(function(a,b){ return a.name.localeCompare(b.name); });
-   if(!list.length && q) return;
-   anyVisible = true;
-   h += '<div class="folder-sec"><b>'+esc(f)+'</b><button class="fmenu" data-fmenu="'+esc(f)+'" aria-label="Folder menu">⋮</button></div>';
-   if(!list.length){ h += '<p style="padding:2px 14px 6px;color:var(--muted);font-size:14px;margin:0;">'+L("এই ফোল্ডারে কোনো টেবিল নেই","No tables in this folder")+'</p>'; }
-   else{
-     h += '<div class="table-grid">';
-     list.forEach(function(tb){
-       h += '<div class="tcard" data-open="'+tb.id+'" role="button" tabindex="0"><b>'+esc(tb.name)+'</b><span class="tag" style="background:'+tagColor(f)+'">'+esc(f)+'</span><span class="trows">'+bnNum(tb.rows.length)+' '+t("rows")+' • '+bnNum(tb.cols.length)+' '+t("cols")+'</span><button class="cmenu" data-cmenu="'+tb.id+'" aria-label="Table menu">⋮</button></div>';
-     });
-     h += '</div>';
-   }
- });
- if(!DB.tables.length){ h += '<div class="empty"><div style="font-size:38px;margin-bottom:8px;">🗂️</div><b>'+t("noTables")+'</b><br>'+t("noTablesSub")+'</div>'; }
- else if(!anyVisible){ h += '<div class="empty">'+L("কিছু পাওয়া যায়নি","Nothing found")+'</div>'; }
- $("mainWrap").innerHTML = h;
- var s = $("tblSearch");
- if(s) s.addEventListener("input", function(){ homeQuery = s.value; var pos = s.selectionStart; renderHome(); var n=$("tblSearch"); if(n){ n.focus(); try{n.setSelectionRange(pos,pos);}catch(e){} } });
- document.querySelectorAll("[data-open]").forEach(function(el){ el.addEventListener("click", function(e){ if(e.target.closest("[data-cmenu]")) return; openTable(el.getAttribute("data-open")); }); });
- document.querySelectorAll("[data-cmenu]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); var tb = findTable(b.getAttribute("data-cmenu")); if(tb) tableCardMenu(tb); }); });
- document.querySelectorAll("[data-fmenu]").forEach(function(b){ b.addEventListener("click", function(){ folderMenu(b.getAttribute("data-fmenu")); }); });
-}
-function folderMenu(f){
- openSheet('<h3>'+esc(f)+'</h3><div class="menu-list">'
-  + '<button id="fmAdd">＋ '+L("এই ফোল্ডারে নতুন টেবিল","New Table in this Folder")+'</button>'
-  + '<button id="fmRename">✎ '+L("নাম বদলান","Rename")+'</button>'
-  + (DB.folders.length>1 ? '<button id="fmDel" class="danger">🗑 '+L("ফোল্ডার ডিলিট","Delete Folder")+'</button>' : '')
-  + '</div>');
- $("fmAdd").onclick = function(){ closeSheet(); homeFolder=f; view={name:"new"}; render(); window.scrollTo(0,0); };
- $("fmRename").onclick = function(){ closeSheet(); nameDialog(L("ফোল্ডারের নাম বদলান","Rename Folder"), f, t("save"), function(name){
-   DB.folders[DB.folders.indexOf(f)] = name;
-   DB.tables.forEach(function(tb){ if(tb.folder===f) tb.folder=name; });
-   saveDB(true); render(); toast("✓");
- }); };
- var d = $("fmDel"); if(d) d.onclick = function(){ confirmSheet(L("ফোল্ডার ডিলিট?","Delete folder?"), '"'+f+'" '+L("ফোল্ডারের টেবিলগুলো প্রথম ফোল্ডারে চলে যাবে।","— its tables will move to the first folder."), t("del"), true, function(){
-   DB.folders = DB.folders.filter(function(x){return x!==f;});
-   DB.tables.forEach(function(tb){ if(tb.folder===f) tb.folder=DB.folders[0]; });
-   saveDB(true); if(homeFolder===f) homeFolder="ALL"; render();
- }); };
-}
-function tableCardMenu(tb){
- var h = '<h3>'+esc(tb.name)+'</h3><p class="sub">📁 '+esc(tb.folder)+' • '+bnNum(tb.rows.length)+' '+t("rows")+'</p><div class="menu-list">'
-  + '<button id="cmOpen">📂 '+L("খুলুন","Open")+'</button>'
-  + '<button id="cmRename">✎ '+L("নাম বদলান","Rename")+'</button>'
-  + '<button id="cmMove">📁 '+L("ফোল্ডার বদলান","Move to Folder")+'</button>'
-  + (canDeleteTable() ? '<button id="cmDel" class="danger">🗑 '+t("del")+'</button>' : '')
-  + '</div>';
- openSheet(h);
- $("cmOpen").onclick = function(){ closeSheet(); openTable(tb.id); };
- $("cmRename").onclick = function(){ closeSheet(); nameDialog(L("টেবিলের নাম বদলান","Rename Table"), tb.name, t("save"), function(n){ tb.name=n; saveDB(true); render(); }); };
- $("cmMove").onclick = function(){
-   var mh = '<h3>'+L("ফোল্ডার বাছুন","Move to Folder")+'</h3><div class="menu-list">';
-   DB.folders.forEach(function(f){ mh += '<button data-mv="'+esc(f)+'">📁 '+esc(f)+(f===tb.folder?" ✓":"")+'</button>'; });
-   mh += '</div>'; openSheet(mh);
-   document.querySelectorAll("[data-mv]").forEach(function(b){ b.onclick = function(){ tb.folder = b.getAttribute("data-mv"); saveDB(true); closeSheet(); render(); toast("✓"); }; });
- };
- var d = $("cmDel"); if(d) d.onclick = function(){ confirmSheet(L("টেবিল ডিলিট?","Delete table?"), '"'+tb.name+'" '+L("ও তার সব ডাটা মুছে যাবে।","and all its data will be removed."), t("del"), true, function(){ DB.tables = DB.tables.filter(function(x){return x.id!==tb.id;}); saveDB(true); render(); }); };
-}
-
-/* ---------------- New Table screen ---------------- */
-function renderNew(){
- renderHeader();
- var q = newTplQuery.toLowerCase();
- var h = '<div class="new-wrap">'
-  + '<input id="tplSearch" type="search" placeholder="'+L("Search Template","Search Template")+'" value="'+esc(newTplQuery)+'">'
-  + '<div class="big-opts">'
-  + '<button class="big-opt" id="boImport"><svg viewBox="0 0 24 24" fill="none" stroke="#2e7d32" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 8l6 8M15 8l-6 8" stroke="#2e7d32"/></svg>'+L("Import Excel","Import Excel")+'</button>'
-  + '<button class="big-opt" id="boQuick"><svg viewBox="0 0 24 24" fill="none" stroke="#37474f" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10M15 10v10M3 15h18"/></svg>'+L("Quick Sheet","Quick Sheet")+'</button>'
-  + '<button class="big-opt" id="bo3x8"><svg viewBox="0 0 24 24" fill="none" stroke="#ef6c00" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/><path d="M3 21h18" stroke="#00897b"/></svg>3x8 Table</button>'
-  + '</div>';
- var cats = [ {id:"tour", bn:"ট্যুর", en:"Tour"}, {id:"general", bn:"সাধারণ", en:"General"} ];
- cats.forEach(function(cat){
-   var items = TEMPLATES.filter(function(tp){ return tp.cat===cat.id && (!q || (tp.bn+" "+tp.en).toLowerCase().indexOf(q)>-1); });
-   if(!items.length) return;
-   h += '<div class="tpl-sec">'+esc(L(cat.bn,cat.en))+'</div><div class="tpl-grid">';
-   items.forEach(function(tp){
-     h += '<button class="tpl-item" data-tpl="'+tp.key+'"><span class="tic" style="background:'+tp.bg+'">'+typeIcon(tp.ic,27)+'</span>'+esc(L(tp.bn,tp.en))+'</button>';
-   });
-   h += '</div>';
- });
- h += '</div>';
- $("mainWrap").innerHTML = h;
- var s = $("tplSearch");
- s.addEventListener("input", function(){ newTplQuery = s.value; var pos=s.selectionStart; renderNew(); var n=$("tplSearch"); n.focus(); try{n.setSelectionRange(pos,pos);}catch(e){} });
- $("boImport").onclick = function(){ $("excelPicker").click(); };
- $("boQuick").onclick = function(){
-   nameDialog(L("Quick Sheet — নাম দিন","Quick Sheet — name it"), "Quick Sheet", L("তৈরি করুন","Create"), function(name){
-     var tb = makeTable(name, tplCols([["নোট","text"],["সংখ্যা","number"],["তারিখ","date"]])); DB.tables.unshift(tb); saveDB(true); openTable(tb.id); toast(L("টেবিল তৈরি হয়েছে ✓","Table created ✓"));
-   });
- };
- $("bo3x8").onclick = function(){
-   nameDialog("3x8 Table — "+L("নাম দিন","name it"), "3x8 Table", L("তৈরি করুন","Create"), function(name){
-     var tb = makeTable(name, tplCols([["Column 1","text"],["Column 2","text"],["Column 3","text"]]));
-     for(var i=0;i<8;i++) tb.rows.push({id:uid(), cells:{}, styles:{}, enteredBy:(me()||{}).name||"", createdAt:Date.now()});
-     DB.tables.unshift(tb); saveDB(true); openTable(tb.id); toast(L("টেবিল তৈরি হয়েছে ✓","Table created ✓"));
-   });
- };
- document.querySelectorAll("[data-tpl]").forEach(function(b){ b.onclick = function(){
-   var tp = TEMPLATES.find(function(x){return x.key===b.getAttribute("data-tpl");});
-   nameDialog(t("newTable"), L(tp.bn,tp.en), L("তৈরি করুন","Create"), function(name){
-     var tb = makeTable(name, tp.cols()); DB.tables.unshift(tb); saveDB(true); openTable(tb.id); toast(L("টেবিল তৈরি হয়েছে ✓","Table created ✓"));
-   });
- }; });
-}
-$("excelPicker").addEventListener("change", function(){
- var f = $("excelPicker").files[0]; $("excelPicker").value=""; if(!f) return;
- var rd = new FileReader();
- rd.onload = function(){
-   try{
-     var wb = XLSX.read(new Uint8Array(rd.result), {type:"array"});
-     var ws = wb.Sheets[wb.SheetNames[0]];
-     var aoa = XLSX.utils.sheet_to_json(ws, {header:1, defval:""});
-     if(!aoa.length) throw new Error("empty");
-     var head = aoa[0].map(function(x,i){ return String(x||"").trim() || ("Column "+(i+1)); });
-     var cols = head.map(function(hname, ci){
-       var numeric = true, seen = false;
-       for(var r=1;r<aoa.length;r++){ var v = aoa[r][ci]; if(v===""||v==null) continue; seen=true; if(isNaN(parseFloat(String(v).replace(/,/g,"")))) { numeric=false; break; } }
-       return { id:uid(), name:hname, type:(numeric&&seen)?"number":"text", options:[], formula:null };
-     });
-     var tb = makeTable(f.name.replace(/\.(xlsx|xls|csv)$/i,""), cols);
-     aoa.slice(1).forEach(function(line){
-       var cells = {}; cols.forEach(function(c,ci){ cells[c.id] = line[ci]==null?"":String(line[ci]); });
-       tb.rows.push({id:uid(), cells:cells, styles:{}, enteredBy:(me()||{}).name||"", createdAt:Date.now()});
-     });
-     DB.tables.unshift(tb); saveDB(true); openTable(tb.id); toast(L("ইমপোর্ট হয়েছে ✓","Imported ✓"));
-   }catch(e){ toast(L("ফাইলটি পড়া যায়নি","Could not read this file")); }
- };
- rd.readAsArrayBuffer(f);
-});
 </script>
 <script>
 "use strict";
@@ -717,7 +553,6 @@ function formulaKeypad(tb, col, cb){
      var hasCol = tokens.some(function(x){return x.t==="col";});
      if(!hasCol){ toast(L("অন্তত একটি কলাম যোগ করুন","Add at least one column")); return; }
      var testRow = tb.rows[0] || {cells:{}};
-     var testCol = {formula:{tokens:tokens}};
      try{ var v = parseTokens(tb, testRow, tokens, 0); if(typeof v!=="number" || isNaN(v)) throw new Error("x"); }catch(e){ toast(L("ফর্মুলাটি ঠিক নেই","Formula is not valid")); return; }
      closeDialog(); cb({tokens:tokens}); return;
    }
@@ -751,7 +586,491 @@ function typeModal(curType, cb){
  document.querySelectorAll("[data-ctype]").forEach(function(b){ b.onclick = function(){ sel = b.getAttribute("data-ctype"); document.querySelectorAll("[data-ctype]").forEach(function(x){x.classList.remove("sel");}); b.classList.add("sel"); }; });
  $("typeOk").onclick = function(){ closeDialog(); cb(sel); };
 }
+</script>
+<script>
+"use strict";
+/* ---------------- Header ---------------- */
+function renderHeader(){
+ var hb = $("topbar"); var h = "";
+ if(view.name==="home"){
+   var cnt = homeFolder==="ALL" ? DB.tables.length : DB.tables.filter(function(x){return x.folder===homeFolder;}).length;
+   h = '<button class="icon-btn" id="hDrawer" aria-label="Menu">☰</button>'
+     + '<button class="ttl-btn" id="hFolderBtn">'+esc(homeFolder==="ALL" ? t("allTables")+" ("+bnNum(cnt)+")" : homeFolder+" ("+bnNum(cnt)+")")+' <span style="font-size:12px;">▾</span></button>'
+     + '<span style="flex:1"></span>'
+     + '<button class="icon-btn" id="hSearch" aria-label="Search">'+SVG_SEARCH+'</button>'
+     + '<button class="icon-btn" id="hSort" aria-label="Sort">'+SVG_SORT+'</button>'
+     + '<button class="icon-btn" id="hMenu" aria-label="Menu">⋮</button>';
+ } else if(view.name==="new"){
+   h = '<button class="icon-btn" id="hBack" aria-label="Back">←</button><div class="ttl">Create New Table</div>';
+ } else if(view.name==="setup"){
+   h = '<button class="icon-btn" id="hBack" aria-label="Back">←</button><div class="ttl">Create New Table</div>';
+ } else if(view.name==="table"){
+   var tb = findTable(curTableId);
+   h = '<button class="icon-btn" id="hBack" aria-label="Back">←</button><div class="ttl">'+esc(tb?tb.name:"")+'</div>'
+     + '<button class="icon-btn" id="hRefresh" aria-label="Sync">'+SVG_REFRESH+'</button>'
+     + '<button class="icon-btn" id="hSearch" aria-label="Search">'+SVG_SEARCH+'</button>';
+ } else if(view.name==="form"){
+   h = '<button class="icon-btn" id="hBack" aria-label="Close">✕</button><div class="ttl" style="font-size:16.5px;">'+(formCtx && formCtx.isNew ? L("All Columns - নতুন সারি","All Columns - Add New Row") : L("All Columns - সারি এডিট","All Columns - Edit Row"))+'</div>'
+     + '<button class="icon-btn" id="hFormSave" aria-label="Save">✓</button>';
+ } else if(view.name==="filter"){
+   h = '<button class="icon-btn" id="hBack" aria-label="Back">←</button><div class="ttl">'+t("filter")+'</div>';
+ } else if(view.name==="preview"){
+   h = '<button class="icon-btn" id="hBack" aria-label="Back">←</button><div class="ttl">Preview</div>'
+     + '<button class="icon-btn" id="hPdfDl" aria-label="Save as PDF">'+SVG_DL+'</button>';
+ }
+ hb.innerHTML = h;
+ var b;
+ if((b=$("hDrawer"))) b.onclick = openDrawer;
+ if((b=$("hFolderBtn"))) b.onclick = folderPickerSheet;
+ if((b=$("hMenu"))) b.onclick = homeMenu;
+ if((b=$("hSort"))) b.onclick = function(){ homeSort = homeSort==="recent" ? "name" : "recent"; toast(homeSort==="name" ? L("নাম অনুযায়ী সাজানো","Sorted by name") : L("সাম্প্রতিক অনুযায়ী সাজানো","Sorted by recent")); renderHome(); };
+ if((b=$("hBack"))) b.onclick = function(){
+   if(view.name==="table" || view.name==="new") goHome();
+   else if(view.name==="setup"){ view={name:"new"}; render(); }
+   else if(view.name==="form"){ view={name:"table"}; render(); }
+   else if(view.name==="filter"){ view={name:"table"}; render(); }
+   else if(view.name==="preview"){ view={name:"table"}; render(); }
+ };
+ if(view.name==="home" && (b=$("hSearch"))) b.onclick = function(){ homeSearchOpen=!homeSearchOpen; renderHome(); if(homeSearchOpen) setTimeout(function(){ var i=$("tblSearch"); if(i) i.focus(); },60); };
+ if(view.name==="table" && (b=$("hSearch"))) b.onclick = function(){ rowSearchOpen=!rowSearchOpen; renderTable(); if(rowSearchOpen) setTimeout(function(){ var i=$("rowSearch"); if(i) i.focus(); },60); };
+ if((b=$("hRefresh"))) b.onclick = function(){ pushToCloud(); syncToast(); renderTable(); };
+ if((b=$("hFormSave"))) b.onclick = function(){ if(formCtx) saveForm(); };
+ if((b=$("hPdfDl"))) b.onclick = function(){ if(pdfCtx) downloadPDF(pdfCtx.tb, pdfCtx.opts); };
+}
 
+/* ---------------- Drawer ---------------- */
+var D_ICO = {
+ teams:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5a5.5 5.5 0 0 1 11 0"/><path d="M16 5.7a3.2 3.2 0 0 1 0 5.9M17.8 14.4a5.5 5.5 0 0 1 2.7 5.1"/></svg>',
+ pc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="12" rx="1.5"/><path d="M9.5 20.5h5M12 16.5v4"/></svg>',
+ medal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14.5" r="5.5"/><path d="M8.8 9.8L6 3h4l2 4 2-4h4l-2.8 6.8"/></svg>',
+ backup:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5a4.5 4.5 0 1 1 .6-8.95A5.5 5.5 0 0 1 18.3 11 3.8 3.8 0 0 1 17.5 18.5H7z"/><path d="M12 12v6M9.8 15.8L12 13.6l2.2 2.2"/></svg>',
+ gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8l1.2 2.7 2.9-.7 1 2.8 2.9.8-.7 2.9 2 2.2-2 2.2.7 2.9-2.9.8-1 2.8-2.9-.7L12 21.2l-1.2-2.7-2.9.7-1-2.8-2.9-.8.7-2.9-2-2.2 2-2.2-.7-2.9 2.9-.8 1-2.8 2.9.7z" stroke-width="1.3"/></svg>',
+ share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.4 10.8l6.8-4M8.4 13.2l6.8 4"/></svg>',
+ help:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3A2.6 2.6 0 1 1 12 12.4v1.1"/><path d="M12 17h.01" stroke-width="2.6"/></svg>',
+ mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>',
+ exit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h-8v16h8M10 12h11M17.5 8l3.5 4-3.5 4"/></svg>',
+ shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 7.7-7.5 9.5-4.3-1.8-7.5-4.9-7.5-9.5V6L12 3z"/><path d="M12 8v4M12 15.5h.01" stroke-width="2.2"/></svg>',
+ doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14.5 3v4.5H19M9 12h6M9 15.5h6"/></svg>',
+ info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8h.01" stroke-width="2.2"/></svg>',
+ person:'<svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 20.5a8.6 8.6 0 0 1 17 0z"/></svg>'
+};
+function openDrawer(){
+ var u = me(); if(!u) return;
+ var h = '<div class="drawer-head"><span class="avatar" style="width:56px;height:56px;background:rgba(255,255,255,.92);">'+(u.photo?'<img src="'+mediaSrc(u.photo)+'" alt="">':'<span style="width:34px;height:34px;display:block;">'+D_ICO.person+'</span>')+'</span>'
+   + '<div class="who">Signed In as<b>'+esc(u.email)+'</b></div></div>';
+ h += '<nav>'
+   + '<button id="drTeams">'+D_ICO.teams+'Manage Teams</button>'
+   + '<button id="drPC">'+D_ICO.pc+'Access on PC</button>'
+   + '<button id="drBuy">'+D_ICO.medal+'Buy / Upgrade / Price</button>'
+   + '<div class="dsep"></div>'
+   + '<button id="drBackup">'+D_ICO.backup+'Backup Tables</button>'
+   + '<button id="drSettings">'+D_ICO.gear+'Settings</button>'
+   + '<button id="drShare">'+D_ICO.share+'Share App</button>'
+   + '<button id="drHelp">'+D_ICO.help+'Help</button>'
+   + '<button id="drFeedback">'+D_ICO.mail+'Feedback</button>'
+   + '<div class="dsep"></div>'
+   + '<button id="drLogout">'+D_ICO.exit+'Sign Out</button>'
+   + '<button id="drPrivacy">'+D_ICO.shield+'User Privacy Policy</button>'
+   + '<button id="drTerms">'+D_ICO.doc+'Terms and conditions</button>'
+   + '<button id="drVersion">'+D_ICO.info+'Version</button>'
+   + '<div class="dver">20261112</div>'
+   + '<button id="drProfile">'+D_ICO.person.replace('fill="#fff"','fill="currentColor"')+t("profile")+' • '+esc(u.role)+'</button>'
+   + '<button id="drLang">'+D_ICO.doc+(lang==="bn"?"English":"বাংলা")+'</button>'
+   + '</nav>';
+ $("drawer").innerHTML = h;
+ $("drawer").classList.add("open"); $("drawerOv").classList.add("open");
+ $("drTeams").onclick = function(){ closeDrawer(); if(isOwner()) usersSheet(); else toast(L("শুধু Owner টিম ম্যানেজ করতে পারবেন","Only the Owner can manage the team")); };
+ $("drPC").onclick = function(){ closeDrawer(); accessPcSheet(); };
+ $("drBuy").onclick = function(){ closeDrawer(); buySheet(); };
+ $("drBackup").onclick = function(){ closeDrawer(); backupSheet(); };
+ $("drSettings").onclick = function(){ closeDrawer(); settingsSheet(); };
+ $("drShare").onclick = function(){ closeDrawer(); shareApp(); };
+ $("drHelp").onclick = function(){ closeDrawer(); helpSheet(); };
+ $("drFeedback").onclick = function(){ closeDrawer(); feedbackSheet(); };
+ $("drLogout").onclick = function(){ closeDrawer(); doLogout(); };
+ $("drPrivacy").onclick = function(){ closeDrawer(); textSheet("User Privacy Policy", PRIVACY_TEXT); };
+ $("drTerms").onclick = function(){ closeDrawer(); textSheet("Terms and Conditions", TERMS_TEXT); };
+ $("drVersion").onclick = function(){ toast("Table Notes • Version 20261112"); };
+ $("drProfile").onclick = function(){ closeDrawer(); profileSheet(); };
+ $("drLang").onclick = function(){ closeDrawer(); toggleLang(); };
+}
+function closeDrawer(){ $("drawer").classList.remove("open"); $("drawerOv").classList.remove("open"); }
+$("drawerOv").addEventListener("click", closeDrawer);
+var PRIVACY_TEXT = "Your tables are stored on your device and, when you are signed in, synced to your own cloud account (Firebase) so your team can work together. Photos, drawings and voice notes you add stay inside your tables. We do not sell your data. You can export a full backup any time from Backup Tables, and delete any table permanently from its More menu.";
+var TERMS_TEXT = "By using this app you agree to use it only for your own business and personal records. You are responsible for the accuracy of the data you enter and for keeping your Google account secure. All Pro features of this app are provided free. The service is provided as-is; keep regular backups of important tables.";
+function textSheet(title, body){
+ openSheet('<h3>'+esc(title)+'</h3><p style="line-height:1.65;font-size:15px;color:var(--ink);">'+esc(body)+'</p><button class="btn btn-pri btn-block" onclick="closeSheet()">'+t("ok")+'</button>');
+}
+function accessPcSheet(){
+ openSheet('<h3>Access on PC</h3><p class="sub">'+L("কম্পিউটারের ব্রাউজারে এই লিংকটি খুলুন এবং একই Google অ্যাকাউন্ট দিয়ে সাইন-ইন করুন — আপনার সব টেবিল ওখানেও পাবেন।","Open this link in your computer browser and sign in with the same Google account — all your tables will be there too.")+'</p>'
+  + '<div class="fx-display" style="font-size:15px;">'+APP_URL+'</div>'
+  + '<div class="row2"><button class="btn btn-ghost" onclick="closeSheet()">'+t("cancel")+'</button><button class="btn btn-pri" id="pcCopy">'+L("লিংক কপি করুন","Copy Link")+'</button></div>');
+ $("pcCopy").onclick = function(){
+   if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(APP_URL).then(function(){ toast(L("লিংক কপি হয়েছে ✓","Link copied ✓")); }, function(){ toast(APP_URL); }); }
+   else toast(APP_URL);
+ };
+}
+function buySheet(){
+ var feats = ["Unlimited Tables","All 16 Column Types","Formula Calculator","Team Collaboration & Live Sync","PDF / Excel / CSV Export","Photo, Drawing, Voice & Signature","Offline Mode","No Ads"];
+ var h = '<h3>Buy / Upgrade / Price</h3><p class="sub">'+L("এই অ্যাপের সব Pro ফিচার সম্পূর্ণ ফ্রি — কোনো পেমেন্ট লাগবে না।","All Pro features of this app are completely FREE — no payment needed.")+'</p><div class="menu-list">';
+ feats.forEach(function(f){ h += '<button style="cursor:default;">✓ '+esc(f)+' <span style="margin-left:auto;color:var(--ok);font-weight:700;">FREE</span></button>'; });
+ h += '</div><div class="kv" style="margin-top:10px;"><span>Price</span><b style="color:var(--ok);">৳0 — Free Forever</b></div><button class="btn btn-pri btn-block" style="margin-top:14px;" onclick="closeSheet()">'+t("ok")+'</button>';
+ openSheet(h);
+}
+function shareApp(){
+ var data = { title:"Table Notes", text:"Table Notes — mobile spreadsheet app. All Pro features free!", url:APP_URL };
+ if(navigator.share){ navigator.share(data).catch(function(){}); }
+ else if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(APP_URL).then(function(){ toast(L("লিংক কপি হয়েছে ✓","Link copied ✓")); }); }
+ else toast(APP_URL);
+}
+function helpSheet(){
+ openSheet('<h3>Help</h3><div style="font-size:15px;line-height:1.7;">'
+  + '<p><b>'+L("নতুন টেবিল:","New table:")+'</b> '+L("হোমের পেন্সিল বাটন → টেমপ্লেট বাছুন অথবা নিজে বানান। সাদা গ্রিড বাটন = Quick Table।","Home pencil button → pick a template or build your own. White grid button = Quick Table.")+'</p>'
+  + '<p><b>'+L("সারি যোগ:","Add rows:")+'</b> '+L("টেবিলের নিচে নীল + বাটন, অথবা Form ট্যাব দিয়ে ফর্মে এন্ট্রি করুন। সেলে চাপ দিলে এডিট হয়।","Blue + button under the rows, or use the Form tab. Tap any cell to edit it.")+'</p>'
+  + '<p><b>'+L("কলাম:","Columns:")+'</b> '+L("Columns ট্যাব থেকে কলাম যোগ/বদল করুন — ১৬ ধরনের কলাম আছে, ফর্মুলাসহ।","Use the Columns tab to add/change columns — 16 types including Formula.")+'</p>'
+  + '<p><b>PDF / Excel:</b> '+L("Share ট্যাব থেকে PDF, Excel, CSV ডাউনলোড করুন।","Download PDF, Excel or CSV from the Share tab.")+'</p>'
+  + '<p><b>'+L("টিম:","Team:")+'</b> '+L("Owner মেনুর Manage Teams থেকে ইমেইল দিয়ে মেম্বার যোগ করুন — সবাই একই ডাটা লাইভ দেখবে।","From Manage Teams the Owner adds members by email — everyone sees the same live data.")+'</p>'
+  + '</div><button class="btn btn-pri btn-block" onclick="closeSheet()">'+t("ok")+'</button>');
+}
+function feedbackSheet(){
+ openSheet('<h3>Feedback</h3><p class="sub">'+L("আপনার মতামত লিখুন","Write your feedback")+'</p><div class="field"><textarea id="fbText" rows="4" placeholder="'+L("এখানে লিখুন…","Write here…")+'"></textarea></div><div class="row2"><button class="btn btn-ghost" onclick="closeSheet()">'+t("cancel")+'</button><button class="btn btn-pri" id="fbSend">'+L("ইমেইলে পাঠান","Send via Email")+'</button></div>');
+ $("fbSend").onclick = function(){
+   var body = encodeURIComponent($("fbText").value || "");
+   var a = document.createElement("a");
+   a.href = "mailto:?subject=" + encodeURIComponent("Table Notes Feedback") + "&body=" + body;
+   document.body.appendChild(a); a.click(); a.remove();
+   closeSheet();
+ };
+}
+
+/* ---------------- Render master ---------------- */
+function render(){
+ var u = me(); if(!u) return;
+ renderHeader();
+ var inHome = view.name==="home";
+ $("homeFabs").classList.toggle("hidden", !inHome);
+ $("onlineInd").classList.toggle("hidden", !inHome);
+ if(view.name==="home") renderHome();
+ else if(view.name==="new") renderNew();
+ else if(view.name==="setup") renderSetup();
+ else if(view.name==="table") renderTable();
+ else if(view.name==="form") renderForm();
+ else if(view.name==="filter") renderFilter();
+ else if(view.name==="preview") renderPreview();
+ applyI18n();
+}
+function setOnlineInd(){
+ var el = $("onlineInd"); if(!el) return;
+ var on = navigator.onLine;
+ el.textContent = on ? "Online" : "Offline";
+ el.classList.toggle("off", !on);
+}
+
+/* ---------------- Home (All Tables) ---------------- */
+function folderPickerSheet(){
+ var h = '<h3>Filter by Tag</h3>'
+  + '<div class="field" style="margin-top:12px;"><input id="tagSearch" type="search" placeholder="Search Tags"></div>'
+  + '<div class="menu-list" id="tagList"></div>'
+  + '<div class="row2"><button class="btn btn-ghost" id="tagNew">Create new tag</button><button class="btn btn-ghost" onclick="closeSheet()">'+t("cancel")+'</button></div>';
+ openSheet(h);
+ function drawList(){
+   var q = ($("tagSearch").value||"").toLowerCase();
+   var lh = '<button data-pick="ALL">🏷 '+t("allTables")+' ('+bnNum(DB.tables.length)+')</button>';
+   DB.folders.forEach(function(f){ if(q && f.toLowerCase().indexOf(q)<0) return; lh += '<button data-pick="'+esc(f)+'">🏷 '+esc(f)+' ('+bnNum(DB.tables.filter(function(x){return x.folder===f;}).length)+')</button>'; });
+   $("tagList").innerHTML = lh;
+   document.querySelectorAll("[data-pick]").forEach(function(b){ b.onclick = function(){ homeFolder = b.getAttribute("data-pick"); closeSheet(); render(); }; });
+ }
+ drawList();
+ $("tagSearch").addEventListener("input", drawList);
+ $("tagNew").onclick = function(){ closeSheet(); nameDialog(L("নতুন ট্যাগ / ফোল্ডার","New Tag / Folder"), "", L("তৈরি করুন","Create"), function(name){
+   if(DB.folders.indexOf(name)>-1){ toast(L("এই ট্যাগ আগেই আছে","Tag already exists")); return; }
+   DB.folders.push(name); saveDB(true); homeFolder=name; render(); toast("✓");
+ }); };
+}
+function homeMenu(){
+ var h = '<div class="menu-list">'
+  + '<button id="hmNewFolder">🏷 + '+L("নতুন ট্যাগ / ফোল্ডার","New Tag / Folder")+'</button>'
+  + (homeFolder!=="ALL" ? '<button id="hmRenameFolder">✎ '+L("ট্যাগের নাম বদলান","Rename Tag")+'</button>' : '')
+  + (homeFolder!=="ALL" && DB.folders.length>1 ? '<button id="hmDelFolder" class="danger">🗑 '+L("ট্যাগ ডিলিট","Delete Tag")+'</button>' : '')
+  + '<button id="hmBackup">☁ '+t("backup")+'</button>'
+  + '<button id="hmSettings">⚙ '+t("settings")+'</button></div>';
+ openSheet(h);
+ $("hmNewFolder").onclick = function(){ closeSheet(); nameDialog(L("নতুন ট্যাগ / ফোল্ডার","New Tag / Folder"), "", L("তৈরি করুন","Create"), function(name){
+   if(DB.folders.indexOf(name)>-1){ toast(L("এই ট্যাগ আগেই আছে","Tag already exists")); return; }
+   DB.folders.push(name); saveDB(true); homeFolder=name; render(); toast("✓");
+ }); };
+ var rf = $("hmRenameFolder"); if(rf) rf.onclick = function(){ var old = homeFolder; closeSheet(); nameDialog(L("ট্যাগের নাম বদলান","Rename Tag"), old, t("save"), function(name){
+   DB.folders[DB.folders.indexOf(old)] = name;
+   DB.tables.forEach(function(tb){ if(tb.folder===old) tb.folder=name; });
+   saveDB(true); homeFolder=name; render(); toast("✓");
+ }); };
+ var df = $("hmDelFolder"); if(df) df.onclick = function(){ var old = homeFolder; confirmSheet(L("ট্যাগ ডিলিট?","Delete tag?"), '"'+old+'" '+L("ট্যাগের টেবিলগুলো প্রথম ট্যাগে চলে যাবে।","— its tables will move to the first tag."), t("del"), true, function(){
+   DB.folders = DB.folders.filter(function(f){return f!==old;});
+   DB.tables.forEach(function(tb){ if(tb.folder===old) tb.folder=DB.folders[0]; });
+   saveDB(true); homeFolder="ALL"; render();
+ }); };
+ $("hmBackup").onclick = function(){ backupSheet(); };
+ $("hmSettings").onclick = function(){ settingsSheet(); };
+}
+var CARD_ICON = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M7 9.5h7M7 13h10M7 16.5h6"/></svg>';
+function renderHome(){
+ renderHeader();
+ var q = homeQuery.toLowerCase();
+ var list = DB.tables.filter(function(tb){ return (homeFolder==="ALL" || tb.folder===homeFolder) && (!q || tb.name.toLowerCase().indexOf(q)>-1); });
+ if(homeSort==="name") list = list.slice().sort(function(a,b){ return a.name.localeCompare(b.name); });
+ else list = list.slice().sort(function(a,b){ return (b.updatedAt||0)-(a.updatedAt||0); });
+ var h = '<div class="search-row'+(homeSearchOpen?" open":"")+'"><input id="tblSearch" type="search" placeholder="'+t("searchTables")+'" value="'+esc(homeQuery)+'"></div>';
+ if(!DB.tables.length){ h += '<div class="empty"><div style="font-size:38px;margin-bottom:8px;">🗂️</div><b>'+t("noTables")+'</b><br>'+t("noTablesSub")+'</div>'; }
+ else if(!list.length){ h += '<div class="empty">'+L("কিছু পাওয়া যায়নি","Nothing found")+'</div>'; }
+ else{
+   h += '<div class="table-grid">';
+   list.forEach(function(tb){
+     h += '<div class="tcard" data-open="'+tb.id+'" role="button" tabindex="0"><b>'+esc(tb.name)+'</b><span class="ttime">'+esc(timeAgo(tb.updatedAt))+'</span><span class="ticon">'+CARD_ICON+'</span><button class="cmenu" data-cmenu="'+tb.id+'" aria-label="Table menu">⋮</button></div>';
+   });
+   h += '</div>';
+ }
+ $("mainWrap").innerHTML = h;
+ var s = $("tblSearch");
+ if(s) s.addEventListener("input", function(){ homeQuery = s.value; var pos = s.selectionStart; renderHome(); var n=$("tblSearch"); if(n){ n.focus(); try{n.setSelectionRange(pos,pos);}catch(e){} } });
+ document.querySelectorAll("[data-open]").forEach(function(el){ el.addEventListener("click", function(e){ if(e.target.closest("[data-cmenu]")) return; openTable(el.getAttribute("data-open")); }); });
+ document.querySelectorAll("[data-cmenu]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); var tb = findTable(b.getAttribute("data-cmenu")); if(tb) tableCardMenu(tb); }); });
+}
+function tableCardMenu(tb){
+ var h = '<h3>'+esc(tb.name)+'</h3><p class="sub">🏷 '+esc(tb.folder)+' • '+bnNum(tb.rows.length)+' '+t("rows")+'</p><div class="menu-list">'
+  + '<button id="cmOpen">📂 '+L("খুলুন","Open")+'</button>'
+  + '<button id="cmRename">✎ '+L("নাম বদলান","Rename")+'</button>'
+  + '<button id="cmMove">🏷 '+L("ট্যাগ বদলান","Change Tag")+'</button>'
+  + (canDeleteTable() ? '<button id="cmDel" class="danger">🗑 '+t("del")+'</button>' : '')
+  + '</div>';
+ openSheet(h);
+ $("cmOpen").onclick = function(){ closeSheet(); openTable(tb.id); };
+ $("cmRename").onclick = function(){ closeSheet(); nameDialog(L("টেবিলের নাম বদলান","Rename Table"), tb.name, t("save"), function(n){ tb.name=n; saveDB(true); render(); }); };
+ $("cmMove").onclick = function(){
+   var mh = '<h3>'+L("ট্যাগ বাছুন","Choose Tag")+'</h3><div class="menu-list">';
+   DB.folders.forEach(function(f){ mh += '<button data-mv="'+esc(f)+'">🏷 '+esc(f)+(f===tb.folder?" ✓":"")+'</button>'; });
+   mh += '</div>'; openSheet(mh);
+   document.querySelectorAll("[data-mv]").forEach(function(b){ b.onclick = function(){ tb.folder = b.getAttribute("data-mv"); saveDB(true); closeSheet(); render(); toast("✓"); }; });
+ };
+ var d = $("cmDel"); if(d) d.onclick = function(){ confirmSheet(L("টেবিল ডিলিট?","Delete table?"), '"'+tb.name+'" '+L("ও তার সব ডাটা মুছে যাবে।","and all its data will be removed."), t("del"), true, function(){ DB.tables = DB.tables.filter(function(x){return x.id!==tb.id;}); saveDB(true); render(); }); };
+}
+</script>
+<script>
+"use strict";
+/* ---------------- Create New Table screen ---------------- */
+function renderNew(){
+ renderHeader();
+ var q = newTplQuery.toLowerCase();
+ var h = '<div class="new-wrap">'
+  + '<div class="ai-box">'
+  + '<div class="ai-tabs"><button id="aiTabD" class="'+(aiMode==="describe"?"on":"")+'">'+L("বর্ণনা দিয়ে বানান","Describe & Create")+'</button><button id="aiTabS" class="'+(aiMode==="scan"?"on":"")+'">Scan Table</button></div>';
+ if(aiMode==="describe"){
+   h += '<div class="field" style="margin:0;"><textarea id="aiText" rows="3" placeholder="'+L("কী ধরনের টেবিল চান লিখুন — যেমন: গেস্ট লিস্ট, নাম মোবাইল টাকা জমা বাকি","Describe your table — e.g. guest list with name, mobile, amount, deposit, due")+'"></textarea></div>'
+     + '<button class="btn btn-pri btn-block" id="aiGo" style="margin-top:10px;">✦ '+L("AI দিয়ে টেবিল বানান","Create Table with AI")+'</button>';
+ } else {
+   h += '<p class="sub" style="margin:2px 0 10px;">'+L("খাতা/কাগজের টেবিলের ছবি তুলুন বা বাছুন — ছবিটি টেবিলে সেভ হয়ে থাকবে, কলামগুলো পরে ঠিক করে নিতে পারবেন।","Take or pick a photo of a paper table — the photo is saved inside the table and you can adjust the columns next.")+'</p>'
+     + '<button class="btn btn-pri btn-block" id="scanGo">📷 '+L("টেবিলের ছবি স্ক্যান করুন","Scan a Table Photo")+'</button>';
+ }
+ h += '</div><p class="ai-note">AI may occasionally make mistakes. Please verify important information</p>'
+  + '<div class="tpl-head"><b>Templates</b>'
+  + '<button class="icon-btn" id="tplSearchBtn" aria-label="Search templates">'+SVG_SEARCH+'</button>'
+  + '<button class="icon-btn" id="tplCustomBtn" aria-label="Custom table"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/></svg></button></div>'
+  + (newTplQuery!==null && $("tplSearch")!==null ? '' : '')
+  + '<div id="tplSearchRow" class="'+(newTplQuery?'':'hidden')+'"><input id="tplSearch" type="search" placeholder="Search Template" value="'+esc(newTplQuery)+'"></div>'
+  + '<div class="cat-chips">'
+  + TPL_CATS.map(function(c){ return '<button class="chip'+(newCat===c.id?" on":"")+'" data-cat="'+c.id+'">'+esc(L(c.bn,c.en))+'</button>'; }).join("")
+  + '</div><div class="tpl-grid">';
+ var items = TEMPLATES.filter(function(tp){ return (newCat==="all" || tp.cat===newCat) && (!q || (tp.bn+" "+tp.en).toLowerCase().indexOf(q)>-1); });
+ if(!items.length) h += '<p style="grid-column:1/-1;color:var(--muted);text-align:center;padding:16px;">'+L("কিছু পাওয়া যায়নি","Nothing found")+'</p>';
+ items.forEach(function(tp){
+   h += '<button class="tpl-item" data-tpl="'+tp.key+'"><span class="tic">'+tp.icon+'</span>'+esc(L(tp.bn,tp.en))+'</button>';
+ });
+ h += '</div>'
+  + '<div class="tpl-sec" style="font-size:15px;font-weight:700;margin:22px 0 4px;color:#fff;">'+L("এক্সেল থেকে","From Excel")+'</div>'
+  + '<button class="btn btn-ghost btn-block" id="boImport">⬆ Import Excel / CSV</button>'
+  + '</div>';
+ $("mainWrap").innerHTML = h;
+ $("aiTabD").onclick = function(){ aiMode="describe"; renderNew(); };
+ $("aiTabS").onclick = function(){ aiMode="scan"; renderNew(); };
+ var ag = $("aiGo"); if(ag) ag.onclick = function(){ aiCreate($("aiText").value); };
+ var sg = $("scanGo"); if(sg) sg.onclick = function(){ $("scanPicker").click(); };
+ $("tplSearchBtn").onclick = function(){ var row=$("tplSearchRow"); row.classList.toggle("hidden"); if(!row.classList.contains("hidden")) setTimeout(function(){ var i=$("tplSearch"); if(i) i.focus(); },50); };
+ $("tplCustomBtn").onclick = function(){ startSetup(null); };
+ var s = $("tplSearch");
+ if(s) s.addEventListener("input", function(){ newTplQuery = s.value; var pos=s.selectionStart; renderNew(); var row=$("tplSearchRow"); if(row) row.classList.remove("hidden"); var n=$("tplSearch"); if(n){ n.focus(); try{n.setSelectionRange(pos,pos);}catch(e){} } });
+ document.querySelectorAll("[data-cat]").forEach(function(b){ b.onclick = function(){ newCat = b.getAttribute("data-cat"); renderNew(); }; });
+ $("boImport").onclick = function(){ $("excelPicker").click(); };
+ document.querySelectorAll("[data-tpl]").forEach(function(b){ b.onclick = function(){
+   var tp = TEMPLATES.find(function(x){return x.key===b.getAttribute("data-tpl");});
+   if(tp) startSetup(tp);
+ }; });
+}
+$("scanPicker").addEventListener("change", function(){
+ var f = $("scanPicker").files[0]; $("scanPicker").value=""; if(!f) return;
+ var img = new Image(); var url = URL.createObjectURL(f);
+ img.onload = function(){
+   var max = 900, sc = Math.min(1, max/Math.max(img.width,img.height));
+   var cv = document.createElement("canvas"); cv.width = Math.round(img.width*sc); cv.height = Math.round(img.height*sc);
+   cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+   URL.revokeObjectURL(url);
+   setupCtx = { tplKey:null, name:"Scanned Table", cols: tplCols([["Name","text"],["Details","text"],["Scanned Photo","photo"]]).map(function(c){ c.on = true; return c; }), samples:[], folder: currentFolderForNew(), withSamples:false, scanImg: cv.toDataURL("image/jpeg",0.75) };
+   view = {name:"setup"}; render(); window.scrollTo(0,0);
+   toast(L("ছবি স্ক্যান হয়েছে — কলাম ঠিক করে Create চাপ দিন","Photo scanned — adjust columns and tap Create"));
+ };
+ img.onerror = function(){ URL.revokeObjectURL(url); toast(L("ছবিটি পড়া যায়নি","Could not read the photo")); };
+ img.src = url;
+});
+function aiCreate(text){
+ text = (text||"").trim();
+ if(!text){ toast(L("আগে টেবিলের বর্ণনা লিখুন","Describe your table first")); return; }
+ var low = text.toLowerCase();
+ var matchKeys = [ ["guest|গেস্ট|যাত্রী","guest"], ["collection|কালেকশন","collection"], ["expense|খরচ","expense"], ["tour|ট্যুর|ভ্রমণ","tourlist"], ["task|কাজের","tasks"], ["contact|যোগাযোগ","contacts"], ["grocery|বাজার","grocery"], ["invoice|বিক্রি|sales","invoice"], ["vaccin|টিকা","vaccination"], ["medical|ডাক্তার|রোগী","medical"], ["book|বই","books"], ["password|পাসওয়ার্ড","passwords"] ];
+ for(var i=0;i<matchKeys.length;i++){
+   if(new RegExp(matchKeys[i][0]).test(low)){
+     var tp = TEMPLATES.find(function(x){return x.key===matchKeys[i][1];});
+     if(tp){ startSetup(tp); toast("✦ "+L("মিলে যাওয়া টেমপ্লেট পাওয়া গেছে","Matching template found")); return; }
+   }
+ }
+ var parts = text.split(/[,،\n]/).map(function(s){return s.trim();}).filter(Boolean);
+ if(parts.length < 2) parts = text.split(/\s+(?:and|with|ও|এবং)\s+/i).map(function(s){return s.trim();}).filter(Boolean);
+ if(parts.length < 2){ parts = [text.slice(0,30), "Notes"]; }
+ var cols = parts.slice(0,8).map(function(p){
+   var pl = p.toLowerCase(); var ty = "text";
+   if(/date|তারিখ/.test(pl)) ty = "date";
+   else if(/time|সময়/.test(pl)) ty = "time";
+   else if(/amount|price|cost|টাকা|দাম|খরচ/.test(pl)) ty = "amount";
+   else if(/phone|mobile|মোবাইল|ফোন/.test(pl)) ty = "phone";
+   else if(/number|quantity|count|সংখ্যা|পরিমাণ/.test(pl)) ty = "number";
+   else if(/photo|image|ছবি/.test(pl)) ty = "photo";
+   var nm = p.charAt(0).toUpperCase() + p.slice(1);
+   return { id:uid(), name:nm.slice(0,28), type:ty, options:[], formula:null, on:true };
+ });
+ setupCtx = { tplKey:null, name: parts[0].charAt(0).toUpperCase()+parts[0].slice(1,28), cols:cols, samples:[], folder: currentFolderForNew(), withSamples:false, scanImg:null };
+ view = {name:"setup"}; render(); window.scrollTo(0,0);
+ toast("✦ "+L("AI টেবিল সাজিয়ে দিয়েছে — দেখে Create চাপ দিন","AI prepared your table — review and tap Create"));
+}
+function startSetup(tp){
+ if(tp){
+   setupCtx = { tplKey:tp.key, name:L(tp.bn,tp.en), cols: tp.cols().map(function(c){ c.on = true; return c; }), samples: tp.samples||[], folder: currentFolderForNew(), withSamples:false, scanImg:null };
+ } else {
+   setupCtx = { tplKey:null, name:"My Table", cols: tplCols([["Column 1","text"],["Column 2","text"]]).map(function(c){ c.on = true; return c; }), samples:[], folder: currentFolderForNew(), withSamples:false, scanImg:null };
+ }
+ view = {name:"setup"}; render(); window.scrollTo(0,0);
+}
+function renderSetup(){
+ if(!setupCtx){ view={name:"new"}; renderNew(); return; }
+ renderHeader();
+ var sc = setupCtx;
+ var h = '<div class="setup-wrap">';
+ h += '<div class="setup-chips">';
+ TEMPLATES.forEach(function(tp){ h += '<button class="setup-chip'+(sc.tplKey===tp.key?" on":"")+'" data-stpl="'+tp.key+'">'+tp.icon+esc(L(tp.bn,tp.en))+'</button>'; });
+ h += '</div>';
+ h += '<div class="name-field"><label>Table Name</label><input id="suName" value="'+esc(sc.name)+'"><button class="nx" id="suClear" aria-label="Clear name">✕</button></div>';
+ var onCols = sc.cols.filter(function(c){return c.on;});
+ h += '<div class="preview-box"><table><thead><tr>'+onCols.map(function(c){return '<th>'+esc(c.name)+'</th>';}).join("")+'</tr></thead><tbody>';
+ var pvRows = (sc.samples && sc.samples.length) ? sc.samples.slice(0,3) : [["",""],["",""]];
+ pvRows.forEach(function(sr){
+   h += '<tr>'+onCols.map(function(c,ci){ var v = sr[ci]==null?"":String(sr[ci]); return '<td class="'+((c.type==="date"||c.type==="time")&&v?"dt":"")+'">'+esc(v)+'</td>'; }).join("")+'</tr>';
+ });
+ h += '</tbody></table></div>';
+ sc.cols.forEach(function(c, i){
+   h += '<div class="chk-row'+(c.on?"":" off")+'"><button class="chk-box" data-chk="'+i+'" aria-label="Toggle column">✓</button><button class="chk-txt" data-chkname="'+i+'" style="flex:1;text-align:left;"><b>'+esc(c.name)+'</b><span>'+esc(TYPE_LABEL[c.type]||"Text")+(c.type==="formula"&&c.formula?' • '+esc(formulaText({cols:sc.cols}, c)):'')+'</span></button></div>';
+ });
+ h += '<button class="chk-row" id="suAddCol"><span class="chk-box" style="border-color:#4b5158;color:#cfd8dc;">+</span><span class="chk-txt"><b style="color:#cfd8dc;">'+L("নতুন কলাম যোগ করুন","Add Column")+'</b></span></button>';
+ h += '</div>';
+ h += '<div class="setup-foot"><button class="create-btn" id="suCreate">✓ Create New Table</button><button class="gear-btn" id="suGear" aria-label="Options">⚙</button></div>';
+ $("mainWrap").innerHTML = h;
+ $("suName").addEventListener("input", function(){ sc.name = $("suName").value; });
+ $("suClear").onclick = function(){ sc.name=""; $("suName").value=""; $("suName").focus(); };
+ document.querySelectorAll("[data-stpl]").forEach(function(b){ b.onclick = function(){
+   var tp = TEMPLATES.find(function(x){return x.key===b.getAttribute("data-stpl");});
+   if(tp){ sc.tplKey = tp.key; sc.name = L(tp.bn,tp.en); sc.cols = tp.cols().map(function(c){ c.on = true; return c; }); sc.samples = tp.samples||[]; sc.scanImg = null; renderSetup(); }
+ }; });
+ document.querySelectorAll("[data-chk]").forEach(function(b){ b.onclick = function(){ var c = sc.cols[+b.getAttribute("data-chk")]; c.on = !c.on; renderSetup(); }; });
+ document.querySelectorAll("[data-chkname]").forEach(function(b){ b.onclick = function(){
+   var c = sc.cols[+b.getAttribute("data-chkname")];
+   nameDialog(L("কলামের নাম","Column Name"), c.name, t("save"), function(n){ c.name = n; renderSetup(); });
+ }; });
+ $("suAddCol").onclick = function(){
+   nameDialog(t("addCol"), "", L("পরবর্তী","Next"), function(name){
+     typeModal("text", function(nt){
+       var col = { id:uid(), name:name, type:nt, options:[], formula:null, on:true };
+       if(nt==="formula"){ formulaKeypad({cols:sc.cols, rows:[]}, col, function(f){ col.formula=f; sc.cols.push(col); renderSetup(); }); }
+       else if(nt==="select"){
+         openSheet('<h3>'+esc(name)+'</h3><div class="field" style="margin-top:12px;"><label>'+L("অপশন (কমা দিয়ে আলাদা করুন)","Options (comma separated)")+'</label><input id="selOpts" placeholder="Option 1, Option 2"></div><div class="row2"><button class="btn btn-ghost" onclick="closeSheet()">'+t("cancel")+'</button><button class="btn btn-pri" id="selOk">'+t("save")+'</button></div>');
+         $("selOk").onclick = function(){ col.options = $("selOpts").value.split(",").map(function(s){return s.trim();}).filter(Boolean); sc.cols.push(col); closeSheet(); renderSetup(); };
+       }
+       else { sc.cols.push(col); renderSetup(); }
+     });
+   });
+ };
+ $("suGear").onclick = function(){
+   var gh = '<h3>'+L("অপশন","Options")+'</h3><div class="secttl">'+L("ট্যাগ / ফোল্ডার","Tag / Folder")+'</div><div class="chiprow">'
+     + DB.folders.map(function(f){ return '<button class="chip'+(sc.folder===f?" on":"")+'" data-gf="'+esc(f)+'">🏷 '+esc(f)+'</button>'; }).join("")
+     + '</div><div class="secttl">'+L("নমুনা ডাটা","Sample Data")+'</div>'
+     + '<button class="chip'+(sc.withSamples?" on":"")+'" id="gSamples">'+(sc.withSamples?"✓ ":"")+L("নমুনা সারিসহ শুরু করুন","Start with sample rows")+'</button>'
+     + '<button class="btn btn-pri btn-block" style="margin-top:18px;" onclick="closeSheet()">'+t("ok")+'</button>';
+   openSheet(gh);
+   document.querySelectorAll("[data-gf]").forEach(function(b){ b.onclick = function(){ sc.folder = b.getAttribute("data-gf"); closeSheet(); $("suGear").click(); }; });
+   $("gSamples").onclick = function(){ sc.withSamples = !sc.withSamples; closeSheet(); $("suGear").click(); };
+ };
+ $("suCreate").onclick = function(){
+   var cols = sc.cols.filter(function(c){return c.on;}).map(function(c){ return { id:c.id, name:c.name, type:c.type, options:c.options||[], formula:c.formula||null }; });
+   if(!cols.length){ toast(L("অন্তত একটি কলাম বাছুন","Select at least one column")); return; }
+   var name = (sc.name||"").trim() || "Untitled Table";
+   var tb = makeTable(name, cols, sc.folder);
+   if(sc.withSamples && sc.samples && sc.samples.length){
+     sc.samples.forEach(function(sr){
+       var cells = {}; cols.forEach(function(c,ci){ var v = sr[ci]; if(v!==undefined && v!=="") cells[c.id] = c.type==="checkbox" ? (v==="✓"||v===true) : v; });
+       tb.rows.push({id:uid(), cells:cells, styles:{}, enteredBy:(me()||{}).name||"", createdAt:Date.now()});
+     });
+   }
+   if(sc.scanImg){
+     var pc = cols.find(function(c){return c.type==="photo";});
+     var r0 = {id:uid(), cells:{}, styles:{}, enteredBy:(me()||{}).name||"", createdAt:Date.now()};
+     if(pc) r0.cells[pc.id] = sc.scanImg;
+     tb.rows.unshift(r0);
+   }
+   DB.tables.unshift(tb); saveDB(true); setupCtx = null;
+   openTable(tb.id); syncToast(); toast(L("টেবিল তৈরি হয়েছে ✓","Table created ✓"));
+ };
+}
+$("excelPicker").addEventListener("change", function(){
+ var f = $("excelPicker").files[0]; $("excelPicker").value=""; if(!f) return;
+ var rd = new FileReader();
+ rd.onload = function(){
+   try{
+     var wb = XLSX.read(new Uint8Array(rd.result), {type:"array"});
+     var ws = wb.Sheets[wb.SheetNames[0]];
+     var aoa = XLSX.utils.sheet_to_json(ws, {header:1, defval:""});
+     if(!aoa.length) throw new Error("empty");
+     var head = aoa[0].map(function(x,i){ return String(x||"").trim() || ("Column "+(i+1)); });
+     var cols = head.map(function(hname, ci){
+       var numeric = true, seen = false;
+       for(var r=1;r<aoa.length;r++){ var v = aoa[r][ci]; if(v===""||v==null) continue; seen=true; if(isNaN(parseFloat(String(v).replace(/,/g,"")))) { numeric=false; break; } }
+       return { id:uid(), name:hname, type:(numeric&&seen)?"number":"text", options:[], formula:null };
+     });
+     var tb = makeTable(f.name.replace(/\.(xlsx|xls|csv)$/i,""), cols);
+     aoa.slice(1).forEach(function(line){
+       var cells = {}; cols.forEach(function(c,ci){ cells[c.id] = line[ci]==null?"":String(line[ci]); });
+       tb.rows.push({id:uid(), cells:cells, styles:{}, enteredBy:(me()||{}).name||"", createdAt:Date.now()});
+     });
+     DB.tables.unshift(tb); saveDB(true); openTable(tb.id); toast(L("ইমপোর্ট হয়েছে ✓","Imported ✓"));
+   }catch(e){ toast(L("ফাইলটি পড়া যায়নি","Could not read this file")); }
+ };
+ rd.readAsArrayBuffer(f);
+});
+function quickCreate(){
+ var base = "Quick Table", name = base, n = 1;
+ while(DB.tables.some(function(x){return x.name===name;})){ n++; name = base+" ("+n+")"; }
+ var tb = makeTable(name, tplCols([["Column 1","text"],["Column 2","text"],["Column 3","text"]]));
+ for(var i=0;i<3;i++) tb.rows.push({id:uid(), cells:{}, styles:{}, enteredBy:(me()||{}).name||"", createdAt:Date.now()});
+ DB.tables.unshift(tb); saveDB(true); openTable(tb.id);
+}
+$("quickBtn").addEventListener("click", function(){ if(me()) quickCreate(); });
+$("fabBtn").addEventListener("click", function(){ if(view.name==="home"){ newTplQuery=""; view={name:"new"}; render(); window.scrollTo(0,0); } });
+</script>
+<script>
+"use strict";
 /* ---------------- Table view ---------------- */
 function visibleRows(tb){
  var rows = tb.rows.slice();
@@ -772,6 +1091,14 @@ function visibleRows(tb){
  }
  return rows;
 }
+var TAB_ICO = {
+ share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="M8.4 10.8l6.8-4M8.4 13.2l6.8 4"/></svg>',
+ filter:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3.5 5h17l-6.4 7.4v5.4L9.9 20.5v-8.1L3.5 5z"/></svg>',
+ form:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="4.5" y="3.5" width="13" height="17" rx="2"/><path d="M8 8.5h6M8 12.5h6M15.5 15.5h5M18 13v5"/></svg>',
+ cols:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4.5" width="4.2" height="15" rx="1"/><rect x="9.9" y="4.5" width="4.2" height="15" rx="1"/><rect x="15.8" y="4.5" width="4.2" height="15" rx="1"/></svg>',
+ more:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5.5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="18.5" r="1.9"/></svg>',
+ list:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"><path d="M8.5 6h12M8.5 12h12M8.5 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="2.8"/></svg>'
+};
 function renderTable(){
  var tb = findTable(curTableId); if(!tb){ goHome(); return; }
  renderHeader();
@@ -784,7 +1111,7 @@ function renderTable(){
  if(rowSearchOpen) h += '<div class="search-row open"><input id="rowSearch" type="search" placeholder="'+t("searchRows")+'" value="'+esc(rowSearch)+'"></div>';
  if(!tb.cols.length){ h += '<div class="empty">'+L("কোনো কলাম নেই — কলাম যোগ করুন","No columns — add a column")+'<br><button class="btn btn-pri" id="emptyAddCol" style="margin-top:12px;">+ '+t("addCol")+'</button></div>'; }
  else{
-  h += '<div class="grid-wrap"><table class="grid"><thead><tr><th class="sr">Sr</th>';
+  h += '<div class="grid-wrap"><table class="grid"><thead><tr><th class="sr">'+TAB_ICO.list+'</th>';
   tb.cols.forEach(function(c){
    var arrow = sortState && sortState.colId===c.id ? (sortState.dir==="asc"?"▲":"▼") : "▾";
    h += '<th data-colmenu="'+c.id+'">'+esc(c.name)+'<span class="th-arrow">'+arrow+'</span></th>';
@@ -795,7 +1122,7 @@ function renderTable(){
    h += '<tr><td class="sr" data-sr="'+r.id+'" title="'+L("সারির অপশন","Row options")+'">'+bnNum(start+idx+1)+'</td>';
    tb.cols.forEach(function(c){
      var st = (r.styles && r.styles[c.id]) || {};
-     var style = (st.bold?'font-weight:700;':'') + (st.bg?'background:'+st.bg+';':'');
+     var style = (st.bold?'font-weight:700;':'') + (st.bg?'background:'+st.bg+';color:#212121;':'');
      var numeric = (c.type==="number"||c.type==="amount"||c.type==="formula");
      h += '<td class="'+(numeric?"num":"")+'" style="'+style+'">'+cellHTML(tb,r,c)+'</td>';
    });
@@ -809,21 +1136,31 @@ function renderTable(){
    } else h += '<td></td>';
   });
   h += '<td></td></tr></tfoot></table></div>';
-  h += '<button class="addrow-bar" id="addRowBar">＋ '+t("addRow")+'</button>';
+  h += '<button class="addrow-bar" id="addRowBar"><span class="plus-box">+</span>'+t("addRow")+'</button>';
  }
  h += '<div class="pagebar"><button class="page-badge" id="pageSizeBtn" title="'+L("পেজে সারির সংখ্যা","Rows per page")+'">'+bnNum(pageSize)+'</button>'
    + '<div class="pager"><button id="pgPrev" '+(tablePage<=1?"disabled":"")+' aria-label="Previous">‹</button><span class="pnum">'+bnNum(tablePage)+'</span><button id="pgNext" '+(tablePage>=pages?"disabled":"")+' aria-label="Next">›</button></div>'
-   + '<button class="page-add" id="pageAddBtn" aria-label="Add row">+</button></div>';
+   + '<span style="width:38px;"></span></div>';
+ h += '<nav class="tabbar">'
+   + '<button id="tabShare">'+TAB_ICO.share+'Share</button>'
+   + '<button id="tabFilters">'+TAB_ICO.filter+'Filters</button>'
+   + '<button id="tabForm"><span class="pill">'+TAB_ICO.form+'</span>Form</button>'
+   + '<button id="tabColumns">'+TAB_ICO.cols+'Columns</button>'
+   + '<button id="tabMore">'+TAB_ICO.more+'More</button></nav>';
  $("mainWrap").innerHTML = h;
  var rs = $("rowSearch");
  if(rs) rs.addEventListener("input", function(){ rowSearch = rs.value; tablePage=1; var pos = rs.selectionStart; renderTable(); var n=$("rowSearch"); if(n){ n.focus(); try{n.setSelectionRange(pos,pos);}catch(e){} } });
  var ac = $("addColTh"); if(ac) ac.onclick = function(){ addColumnFlow(tb); };
  var ec = $("emptyAddCol"); if(ec) ec.onclick = function(){ addColumnFlow(tb); };
  var ab = $("addRowBar"); if(ab) ab.onclick = function(){ addRow(tb); };
- $("pageAddBtn").onclick = function(){ startForm(tb, null); };
  $("pageSizeBtn").onclick = function(){ pageSizeSheet(); };
  $("pgPrev").onclick = function(){ if(tablePage>1){ tablePage--; renderTable(); } };
  $("pgNext").onclick = function(){ if(tablePage<pages){ tablePage++; renderTable(); } };
+ $("tabShare").onclick = function(){ shareSheet(tb); };
+ $("tabFilters").onclick = function(){ filterFocusCol=null; view={name:"filter"}; render(); };
+ $("tabForm").onclick = function(){ startForm(tb, null); };
+ $("tabColumns").onclick = function(){ columnsSheet(tb); };
+ $("tabMore").onclick = function(){ tableMenu(); };
  document.querySelectorAll("[data-colmenu]").forEach(function(el){ el.addEventListener("click", function(){ var c = tb.cols.find(function(x){return x.id===el.getAttribute("data-colmenu");}); if(c) columnMenu(tb, c); }); });
  document.querySelectorAll("[data-sr]").forEach(function(el){ el.addEventListener("click", function(){ var r = tb.rows.find(function(x){return x.id===el.getAttribute("data-sr");}); if(r) rowMenu(tb, r); }); });
  document.querySelectorAll("[data-cell]").forEach(function(el){ el.addEventListener("click", function(){
@@ -910,11 +1247,38 @@ function addColumnFlow(tb, atIndex){
    });
  });
 }
+function columnsSheet(tb){
+ var h = '<h3>Columns</h3><div class="menu-list">';
+ tb.cols.forEach(function(c){ h += '<button data-colx="'+c.id+'">'+typeIcon(c.type,20)+' '+esc(c.name)+' <span style="margin-left:auto;color:var(--muted);font-size:13px;">'+esc(TYPE_LABEL[c.type]||"")+'</span></button>'; });
+ h += '</div><button class="btn btn-pri btn-block" id="csAdd" style="margin-top:14px;">+ '+t("addCol")+'</button>';
+ openSheet(h);
+ document.querySelectorAll("[data-colx]").forEach(function(b){ b.onclick = function(){ var c = tb.cols.find(function(x){return x.id===b.getAttribute("data-colx");}); closeSheet(); if(c) columnMenu(tb, c); }; });
+ $("csAdd").onclick = function(){ closeSheet(); addColumnFlow(tb); };
+}
 
-/* ---------------- Table ⋮ menu ---------------- */
+/* ---------------- Share sheet & More menu ---------------- */
+function shareSheet(tb){
+ var h = '<h3>Share</h3><div class="menu-list">'
+  + '<button id="shPdf">📄 Create PDF</button>'
+  + '<button id="shXlsx">📊 '+L("Excel ডাউনলোড","Download Excel")+'</button>'
+  + '<button id="shCsv">⬇ '+L("CSV ডাউনলোড","Download CSV")+'</button>'
+  + '<button id="shSend">↗ '+L("টেবিল পাঠান (Share)","Share Table Summary")+'</button>'
+  + '</div>';
+ openSheet(h);
+ $("shPdf").onclick = function(){ closeSheet(); createPdfDialog(tb); };
+ $("shXlsx").onclick = function(){ closeSheet(); downloadExcel(tb); };
+ $("shCsv").onclick = function(){ closeSheet(); downloadCSV(tb, exportAOA(tb)); };
+ $("shSend").onclick = function(){
+   closeSheet();
+   var txt = tb.name + " — " + tb.rows.length + " rows, " + tb.cols.length + " columns (" + (DB.settings.company||"Table Notes") + ")";
+   if(navigator.share){ navigator.share({title:tb.name, text:txt}).catch(function(){}); }
+   else if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ toast(L("কপি হয়েছে ✓","Copied ✓")); }); }
+   else toast(txt);
+ };
+}
 function tableMenu(){
  var tb = findTable(curTableId); if(!tb) return;
- var h = '<h3>'+esc(tb.name)+'</h3><p class="sub">📁 '+esc(tb.folder)+' • '+bnNum(tb.rows.length)+' '+t("rows")+' • '+t("enteredBy")+': '+esc(tb.createdBy||"—")+'</p><div class="menu-list">'
+ var h = '<h3>'+esc(tb.name)+'</h3><p class="sub">🏷 '+esc(tb.folder)+' • '+bnNum(tb.rows.length)+' '+t("rows")+' • '+t("enteredBy")+': '+esc(tb.createdBy||"—")+'</p><div class="menu-list">'
   + '<button id="tmForm">📝 '+t("addViaForm")+'</button>'
   + '<button id="tmCol">＋ '+t("addCol")+'</button>'
   + '<button id="tmFilter">🔍 '+t("filter")+'</button>'
@@ -922,6 +1286,7 @@ function tableMenu(){
   + '<button id="tmXlsx">📊 '+L("Excel ডাউনলোড","Download Excel")+'</button>'
   + '<button id="tmCsv">⬇ '+L("CSV ডাউনলোড","Download CSV")+'</button>'
   + '<button id="tmRename">✎ '+L("টেবিলের নাম বদলান","Rename Table")+'</button>'
+  + '<button id="tmTag">🏷 '+L("ট্যাগ বদলান","Change Tag")+'</button>'
   + (canDeleteTable() ? '<button id="tmDel" class="danger">🗑 '+L("টেবিল ডিলিট","Delete Table")+'</button>' : '')
   + '</div>';
  openSheet(h);
@@ -932,6 +1297,12 @@ function tableMenu(){
  $("tmXlsx").onclick = function(){ closeSheet(); downloadExcel(tb); };
  $("tmCsv").onclick = function(){ closeSheet(); downloadCSV(tb, exportAOA(tb)); };
  $("tmRename").onclick = function(){ closeSheet(); nameDialog(L("টেবিলের নাম বদলান","Rename Table"), tb.name, t("save"), function(n){ tb.name=n; saveDB(true); render(); }); };
+ $("tmTag").onclick = function(){
+   var mh = '<h3>'+L("ট্যাগ বাছুন","Choose Tag")+'</h3><div class="menu-list">';
+   DB.folders.forEach(function(f){ mh += '<button data-mv="'+esc(f)+'">🏷 '+esc(f)+(f===tb.folder?" ✓":"")+'</button>'; });
+   mh += '</div>'; openSheet(mh);
+   document.querySelectorAll("[data-mv]").forEach(function(b){ b.onclick = function(){ tb.folder = b.getAttribute("data-mv"); saveDB(true); closeSheet(); render(); toast("✓"); }; });
+ };
  var d = $("tmDel"); if(d) d.onclick = function(){ confirmSheet(L("টেবিল ডিলিট?","Delete table?"), '"'+tb.name+'" '+L("ও তার সব ডাটা মুছে যাবে।","and all its data will be removed."), t("del"), true, function(){ DB.tables = DB.tables.filter(function(x){return x.id!==tb.id;}); saveDB(true); goHome(); }); };
 }
 
@@ -962,7 +1333,7 @@ function styleEditorHTML(r, c){
  var st = (r.styles && r.styles[c.id]) || {};
  var h = '<div class="field"><label>'+L("সেলের স্টাইল","Cell style")+'</label><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">'
    + '<button type="button" class="chip'+(st.bold?" on":"")+'" id="stBold"><b>B</b> '+L("বোল্ড","Bold")+'</button>';
- STYLE_COLORS.forEach(function(col){ h += '<button type="button" class="swatch'+(st.bg===col?" on":"")+'" data-bg="'+col+'" style="background:'+(col||"#ffffff")+'" aria-label="color"></button>'; });
+ STYLE_COLORS.forEach(function(col){ h += '<button type="button" class="swatch'+(st.bg===col?" on":"")+'" data-bg="'+col+'" style="background:'+(col||"#3a3f46")+'" aria-label="color"></button>'; });
  return h + '</div></div>';
 }
 function bindStyleEditor(r, c){
@@ -1218,7 +1589,7 @@ function renderPreview(){
  if(opts.mode==="row"){
    var rows = visibleRows(tb);
    if(!rows.length) h += '<p style="color:#757575;">'+L("কোনো সারি নেই","No rows")+'</p>';
-   rows.forEach(function(r, ri){
+   rows.forEach(function(r){
      h += '<div class="rowpage"><table>';
      tb.cols.forEach(function(c){ h += '<tr><td>'+esc(c.name)+'</td><td>'+esc(cellText(tb,r,c))+'</td></tr>'; });
      h += '<tr><td>'+t("enteredBy")+'</td><td>'+esc(r.enteredBy||"")+'</td></tr></table></div>';
@@ -1256,11 +1627,11 @@ function downloadPDF(tb, opts){
        if(ri>0) doc.addPage();
        var body = tb.cols.map(function(c){ return [c.name, cellText(tb,r,c)]; });
        body.push([t("enteredBy"), r.enteredBy||""]);
-       doc.autoTable({ head:[["Field","Value"]], body:body, startY: ri===0 ? y : 44, styles:{fontSize:9.5, cellPadding:5}, headStyles:{fillColor:[25,118,210]}, columnStyles:{0:{cellWidth:150, fontStyle:"bold"}} });
+       doc.autoTable({ head:[["Field","Value"]], body:body, startY: ri===0 ? y : 44, styles:{fontSize:9.5, cellPadding:5}, headStyles:{fillColor:[33,150,243]}, columnStyles:{0:{cellWidth:150, fontStyle:"bold"}} });
      });
      if(!rows.length) doc.text(L("কোনো সারি নেই","No rows"), 40, y+10);
    } else {
-     doc.autoTable({ head:[aoa[0]], body:aoa.slice(1), startY:y, styles:{fontSize:8.5, cellPadding:4}, headStyles:{fillColor:[25,118,210]} });
+     doc.autoTable({ head:[aoa[0]], body:aoa.slice(1), startY:y, styles:{fontSize:8.5, cellPadding:4}, headStyles:{fillColor:[33,150,243]} });
    }
    doc.save(tb.name.replace(/[^\w\- ]/g,"")+".pdf");
  }catch(e){ toast(L("PDF বানাতে সমস্যা — CSV/Excel নিন","PDF failed — use CSV/Excel")); }
@@ -1268,7 +1639,7 @@ function downloadPDF(tb, opts){
 
 /* ---------------- Backup (preview-first) ---------------- */
 function backupSheet(){
- openSheet('<h3>'+t("backup")+'</h3><p class="sub">'+L("সব টেবিল ও ডাটা JSON ফাইলে সেভ হবে","All tables & data saved as a JSON file")+'</p>'
+ openSheet('<h3>Backup Tables</h3><p class="sub">'+L("সব টেবিল ও ডাটা JSON ফাইলে সেভ হবে","All tables & data saved as a JSON file")+'</p>'
   + '<button class="btn btn-pri btn-block" id="bkExport">⬇ '+L("ব্যাকআপ ডাউনলোড","Download Backup")+'</button>'
   + '<button class="btn btn-ghost btn-block" id="bkImport" style="margin-top:10px;">⬆ '+L("ব্যাকআপ ইমপোর্ট","Import Backup")+'</button>');
  $("bkExport").onclick = function(){
@@ -1297,106 +1668,153 @@ $("importPicker").addEventListener("change", function(){
  rd.readAsText(f);
 });
 
-/* ---------------- Settings / Profile / Users ---------------- */
+/* ---------------- Settings / Profile / Teams ---------------- */
 function settingsSheet(){
  openSheet('<h3>'+t("settings")+'</h3>'
   + '<div class="field" style="margin-top:12px;"><label>'+t("company")+'</label><input id="setCompany" value="'+esc(DB.settings.company||"")+'" '+(isManager()?"":"disabled")+'></div>'
   + '<p class="sub">'+L("কোম্পানির নাম PDF লেটারহেডে দেখাবে","Company name appears in the PDF letterhead")+'</p>'
-  + '<div class="field"><label>'+L("কোম্পানির লোগো (লেটারহেডের জন্য)","Company Logo (for letterhead)")+'</label><div style="display:flex;gap:9px;align-items:center;">'+(DB.settings.logo?'<img src="'+mediaSrc(DB.settings.logo)+'" style="height:48px;max-width:130px;object-fit:contain;border:1px solid var(--line);border-radius:6px;" alt="">':'')+(isManager()?'<button class="btn btn-ghost btn-sm" id="setLogo">'+L("লোগো যোগ/বদল","Add / Change Logo")+'</button>':'')+'</div></div>'
+  + '<div class="field"><label>'+L("কোম্পানির লোগো (লেটারহেডের জন্য)","Company Logo (for letterhead)")+'</label><div style="display:flex;gap:9px;align-items:center;">'+(DB.settings.logo?'<img src="'+mediaSrc(DB.settings.logo)+'" style="height:48px;max-width:130px;object-fit:contain;border:1px solid var(--line);border-radius:6px;background:#fff;" alt="">':'')+(isManager()?'<button class="btn btn-ghost btn-sm" id="setLogo">'+L("লোগো যোগ/বদল","Add / Change Logo")+'</button>':'')+'</div></div>'
+  + '<div class="field"><label>'+L("ভাষা / Language","Language / ভাষা")+'</label><div class="seg"><button id="setLangBn" class="'+(lang==="bn"?"on":"")+'">বাংলা</button><button id="setLangEn" class="'+(lang==="en"?"on":"")+'">English</button></div></div>'
   + '<div class="row2"><button class="btn btn-ghost" onclick="closeSheet()">'+t("cancel")+'</button>'+(isManager()?'<button class="btn btn-pri" id="setSave">'+t("save")+'</button>':'')+'</div>');
+ $("setLangBn").onclick = function(){ lang="bn"; closeSheet(); render(); };
+ $("setLangEn").onclick = function(){ lang="en"; closeSheet(); render(); };
  if(isManager()){
    $("setLogo").onclick = function(){ pickImage(function(d){ DB.settings.logo = d; saveDB(true); settingsSheet(); }); };
-   $("setSave").onclick = function(){ DB.settings.company = $("setCompany").value.trim() || "TourBuzz BD"; $("loginCompany").textContent = DB.settings.company; saveDB(true); closeSheet(); render(); toast("✓"); };
+   $("setSave").onclick = function(){ DB.settings.company = $("setCompany").value.trim() || "TourBuzz BD"; saveDB(true); closeSheet(); render(); toast("✓"); };
  }
 }
 function profileSheet(){
  var u = me(); if(!u) return;
  openSheet('<h3>'+t("profile")+'</h3>'
-  + '<div style="display:flex;gap:12px;align-items:center;margin:12px 0;"><span class="avatar" style="width:58px;height:58px;font-size:23px;">'+(u.photo?'<img src="'+mediaSrc(u.photo)+'" alt="">':esc((u.name||"?").charAt(0)))+'</span><button class="btn btn-ghost btn-sm" id="pfPhoto">'+L("ছবি বদলান","Change photo")+'</button></div>'
-  + '<div class="field"><label>'+L("নাম","Name")+'</label><input id="pfName" value="'+esc(u.name)+'"></div>'
-  + '<div class="field"><label>'+t("mobile")+'</label><input value="'+esc(u.mobile)+'" disabled></div>'
-  + '<div class="field"><label>'+L("নতুন পাসওয়ার্ড (না বদলালে খালি রাখুন)","New password (leave blank to keep)")+'</label><input id="pfPass" type="password" placeholder="••••"></div>'
+  + '<div style="display:flex;gap:12px;align-items:center;margin:12px 0;"><span class="avatar" style="width:58px;height:58px;font-size:23px;">'+(u.photo?'<img src="'+mediaSrc(u.photo)+'" alt="">':esc((u.name||"?").charAt(0)))+'</span><div><b style="font-size:16.5px;">'+esc(u.name)+'</b><br><span style="color:var(--muted);font-size:13.5px;">'+esc(u.role)+'</span></div></div>'
+  + '<div class="kv"><span>Signed In as</span><b>'+esc(u.email)+'</b></div>'
+  + '<div class="field" style="margin-top:12px;"><label>'+L("নাম","Name")+'</label><input id="pfName" value="'+esc(u.name)+'"></div>'
   + '<div class="row2"><button class="btn btn-ghost" onclick="closeSheet()">'+t("cancel")+'</button><button class="btn btn-pri" id="pfSave">'+t("save")+'</button></div>');
- $("pfPhoto").onclick = function(){ pickImage(function(d){ u.photo = d; saveDB(true); profileSheet(); }); };
  $("pfSave").onclick = function(){
    u.name = $("pfName").value.trim() || u.name;
-   var np = $("pfPass").value; if(np) u.password = np;
    saveDB(true); closeSheet(); toast(L("প্রোফাইল সেভ হয়েছে ✓","Profile saved ✓"));
  };
 }
 function usersSheet(){
- if(!isOwner()){ toast(L("শুধু Owner ইউজার ম্যানেজ করতে পারবেন","Only the Owner can manage users")); return; }
- var h = '<h3>'+t("users")+'</h3><p class="sub">'+L("যতজন খুশি ইউজার যোগ করুন — কোনো লিমিট নেই","Add unlimited users — no limits")+'</p>';
+ if(!isOwner()){ toast(L("শুধু Owner টিম ম্যানেজ করতে পারবেন","Only the Owner can manage the team")); return; }
+ var h = '<h3>Manage Teams</h3><p class="sub">'+L("ইমেইল দিয়ে টিম মেম্বার যোগ করুন — মেম্বার একই Google ইমেইল দিয়ে সাইন-ইন করলেই এই ডাটা দেখতে পাবেন। কোনো লিমিট নেই।","Add team members by email — when a member signs in with that Google email they see this data. No limits.")+'</p>';
  DB.users.forEach(function(u){
    h += '<div class="userrow"><span class="avatar">'+(u.photo?'<img src="'+mediaSrc(u.photo)+'" alt="">':esc((u.name||"?").charAt(0)))+'</span>'
-     + '<div style="flex:1;min-width:0;"><b>'+esc(u.name)+'</b> <span class="role-tag">'+esc(u.role)+'</span><br><span style="color:var(--muted);font-size:13.5px;">'+esc(u.mobile)+(u.active?"":" • "+L("বন্ধ","Off"))+'</span></div>'
+     + '<div style="flex:1;min-width:0;"><b>'+esc(u.name)+'</b> <span class="role-tag">'+esc(u.role)+'</span><br><span style="color:var(--muted);font-size:13.5px;word-break:break-all;">'+esc(u.email)+(u.active?"":" • "+L("বন্ধ","Off"))+'</span></div>'
      + '<button class="btn btn-ghost btn-sm" data-uedit="'+u.id+'">'+t("edit")+'</button></div>';
  });
- h += '<button class="btn btn-pri btn-block" id="uAdd" style="margin-top:8px;">+ '+L("নতুন ইউজার","New User")+'</button>';
+ h += '<button class="btn btn-pri btn-block" id="uAdd" style="margin-top:8px;">+ '+L("নতুন মেম্বার","New Member")+'</button>';
  openSheet(h);
  document.querySelectorAll("[data-uedit]").forEach(function(b){ b.onclick = function(){ userEditSheet(DB.users.find(function(x){return x.id===b.getAttribute("data-uedit");})); }; });
  $("uAdd").onclick = function(){ userEditSheet(null); };
 }
 function userEditSheet(u){
- var isNew = !u; u = u || { id:uid(), name:"", mobile:"", password:"", role:"Staff", active:true, photo:"" };
- openSheet('<h3>'+(isNew? L("নতুন ইউজার","New User") : L("ইউজার এডিট","Edit User"))+'</h3>'
+ var isNew = !u; u = u || { id:uid(), name:"", email:"", role:"Staff", active:true, photo:"" };
+ openSheet('<h3>'+(isNew? L("নতুন মেম্বার","New Member") : L("মেম্বার এডিট","Edit Member"))+'</h3>'
   + '<div class="field" style="margin-top:12px;"><label>'+L("নাম","Name")+'</label><input id="ueName" value="'+esc(u.name)+'"></div>'
-  + '<div class="field"><label>'+t("mobile")+'</label><input id="ueMobile" inputmode="numeric" value="'+esc(u.mobile)+'"></div>'
-  + '<div class="field"><label>'+t("password")+'</label><input id="uePass" value="'+esc(u.password)+'"></div>'
+  + '<div class="field"><label>Email (Google)</label><input id="ueEmail" type="email" value="'+esc(u.email)+'" placeholder="name@gmail.com"></div>'
   + '<div class="field"><label>'+L("রোল","Role")+'</label><select id="ueRole"><option'+(u.role==="Owner"?" selected":"")+'>Owner</option><option'+(u.role==="Manager"?" selected":"")+'>Manager</option><option'+(u.role==="Staff"?" selected":"")+'>Staff</option></select></div>'
   + '<div class="field"><label style="display:flex;align-items:center;gap:10px;min-height:44px;"><input type="checkbox" id="ueActive" '+(u.active?"checked":"")+' style="width:22px;height:22px;min-height:0;"> '+L("অ্যাকাউন্ট চালু (পারমিশন অন)","Account active (permission on)")+'</label></div>'
   + '<div class="row2"><button class="btn btn-ghost" onclick="closeSheet()">'+t("cancel")+'</button><button class="btn btn-pri" id="ueSave">'+t("save")+'</button></div>'
   + (!isNew && me() && u.id!==me().id ? '<button class="btn btn-danger btn-block" id="ueDel" style="margin-top:10px;">'+t("del")+'</button>' : ''));
  $("ueSave").onclick = function(){
-   var nm = $("ueName").value.trim(), mb = $("ueMobile").value.trim(), pw = $("uePass").value;
-   if(!nm || !mb || !pw){ toast(L("নাম, মোবাইল ও পাসওয়ার্ড দিন","Name, mobile & password required")); return; }
-   var dup = DB.users.find(function(x){ return x.mobile===mb && x.id!==u.id; });
-   if(dup){ toast(L("এই মোবাইল নম্বরে আগেই ইউজার আছে","A user with this mobile already exists")); return; }
-   u.name=nm; u.mobile=mb; u.password=pw; u.role=$("ueRole").value; u.active=$("ueActive").checked;
+   var nm = $("ueName").value.trim(), em = $("ueEmail").value.trim().toLowerCase();
+   if(!nm || !em || em.indexOf("@")<0){ toast(L("নাম ও সঠিক ইমেইল দিন","Name & valid email required")); return; }
+   var dup = DB.users.find(function(x){ return x.email===em && x.id!==u.id; });
+   if(dup){ toast(L("এই ইমেইলে আগেই মেম্বার আছে","A member with this email already exists")); return; }
+   u.name=nm; u.email=em; u.role=$("ueRole").value; u.active=$("ueActive").checked;
    if(isNew) DB.users.push(u);
    saveDB(true); usersSheet(); toast("✓");
  };
- if(!isNew && me() && u.id!==me().id){ var d=$("ueDel"); if(d) d.onclick = function(){ confirmSheet(L("ইউজার ডিলিট?","Delete user?"), u.name+" ("+u.mobile+")", t("del"), true, function(){ DB.users = DB.users.filter(function(x){return x.id!==u.id;}); saveDB(true); usersSheet(); }); }; }
+ if(!isNew && me() && u.id!==me().id){ var d=$("ueDel"); if(d) d.onclick = function(){ confirmSheet(L("মেম্বার ডিলিট?","Delete member?"), u.name+" ("+u.email+")", t("del"), true, function(){ DB.users = DB.users.filter(function(x){return x.id!==u.id;}); saveDB(true); usersSheet(); }); }; }
 }
 
-/* ---------------- Auth / session ---------------- */
-function doLogout(){
- session = null; localStorage.removeItem(SES_KEY);
- if(window._fbAuth){ try{ window._fbAuth.signOut(); }catch(e){} }
- closeSheet(); closeDrawer(); showLogin();
+/* ---------------- Onboarding & Google sign-in ---------------- */
+var OB_SLIDES = [
+ { title:'<b>SPREADSHEETS</b> work well in mobile too', illus:'<svg viewBox="0 0 340 190"><ellipse cx="170" cy="172" rx="160" ry="9" fill="#3a3d42"/><circle cx="105" cy="38" r="26" fill="#f5f5f5"/><path d="M82 38a26 26 0 0 0 20 25l-6-14 10-4-13-7z" fill="#26282c"/><g fill="#fff"><ellipse cx="215" cy="52" rx="13" ry="8"/><ellipse cx="278" cy="42" rx="15" ry="9"/><ellipse cx="245" cy="66" rx="17" ry="10"/></g><rect x="55" y="62" width="230" height="104" rx="5" fill="#f4f6f8"/><rect x="55" y="62" width="230" height="13" rx="5" fill="#3f4756"/><circle cx="63" cy="68.5" r="2" fill="#64b5f6"/><circle cx="70" cy="68.5" r="2" fill="#81c784"/><circle cx="77" cy="68.5" r="2" fill="#ffb74d"/><g><rect x="70" y="86" width="42" height="30" rx="3" fill="#e3e8ee"/><rect x="122" y="86" width="42" height="30" rx="3" fill="#2f6fb4"/><rect x="174" y="86" width="42" height="30" rx="3" fill="#e3e8ee"/><rect x="226" y="86" width="42" height="30" rx="3" fill="#2f6fb4"/><rect x="70" y="124" width="42" height="30" rx="3" fill="#e3e8ee"/><rect x="122" y="124" width="42" height="30" rx="3" fill="#e3e8ee"/><rect x="174" y="124" width="42" height="30" rx="3" fill="#2f6fb4"/><rect x="226" y="124" width="42" height="30" rx="3" fill="#c9d6e4"/></g><path d="M148 92l4.5 5L161 87" stroke="#4caf50" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M252 92l4.5 5L265 87" stroke="#4caf50" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M196 132l4.5 5 8.5-10" stroke="#4caf50" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M240 138l4.5 5 8.5-10" stroke="#4caf50" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="34" cy="128" r="7" fill="#66bb6a"/><circle cx="28" cy="144" r="6" fill="#66bb6a"/><circle cx="38" cy="156" r="6.5" fill="#66bb6a"/><circle cx="308" cy="140" r="6" fill="#66bb6a"/><circle cx="316" cy="154" r="6.5" fill="#66bb6a"/><path d="M268 150c6-14 14-20 22-22-2 8-6 16-14 22z" fill="#ef5350"/><circle cx="292" cy="118" r="6" fill="#263238"/><path d="M284 124l-8 14 10 4 4 14h7l-3-16 8-8z" fill="#263238"/><path d="M276 138l-14 8" stroke="#ef9a9a" stroke-width="4" stroke-linecap="round"/></svg>' },
+ { title:'<b>COLLABORATE</b> with vendors, customers or your friends anytime, anywhere', illus:'<svg viewBox="0 0 340 190"><ellipse cx="170" cy="172" rx="160" ry="9" fill="#3a3d42"/><circle cx="46" cy="86" r="17" fill="#f5f5f5"/><circle cx="40" cy="66" r="12" fill="#f5f5f5"/><circle cx="300" cy="56" r="19" fill="#f5f5f5"/><circle cx="312" cy="88" r="16" fill="#f5f5f5"/><rect x="55" y="58" width="230" height="106" rx="6" fill="#343a4d"/><rect x="55" y="58" width="230" height="12" rx="6" fill="#59617a"/><circle cx="63" cy="64" r="2" fill="#64b5f6"/><circle cx="70" cy="64" r="2" fill="#81c784"/><g><rect x="72" y="84" width="56" height="62" rx="4" fill="#2b4a6f"/><circle cx="100" cy="106" r="10" fill="#8d6e63"/><path d="M86 146c2-12 8-16 14-16s12 4 14 16z" fill="#eceff1"/></g><g><rect x="142" y="84" width="56" height="62" rx="4" fill="#2b4a6f"/><circle cx="170" cy="106" r="10" fill="#ffccbc"/><path d="M156 146c2-12 8-16 14-16s12 4 14 16z" fill="#42a5f5"/></g><g><rect x="212" y="84" width="56" height="62" rx="4" fill="#2b4a6f"/><circle cx="240" cy="106" r="10" fill="#a1887f"/><path d="M226 146c2-12 8-16 14-16s12 4 14 16z" fill="#37474f"/></g><g fill="#42a5f5"><circle cx="36" cy="140" r="5"/><circle cx="30" cy="152" r="4.4"/><circle cx="38" cy="162" r="4.8"/><circle cx="306" cy="126" r="5.4"/><circle cx="316" cy="140" r="6"/><circle cx="304" cy="156" r="5"/></g></svg>' },
+ { title:'Lets create a <b>DATABASE</b> the way you want', signin:true, illus:'<svg viewBox="0 0 340 190"><ellipse cx="170" cy="168" rx="150" ry="10" fill="#20242a"/><path d="M20 96c30-44 84-52 128-38 38 12 66-16 108-10 34 5 62 26 64 52 2 30-30 52-72 50-52-2-70 14-118 8C76 151-6 138 20 96z" fill="#2c343c"/><g stroke="#5b6672" stroke-width="5" stroke-linecap="round"><path d="M92 158l18-52M196 158l-14-52"/></g><rect x="66" y="52" width="150" height="58" rx="3" fill="#f4f6f8"/><rect x="66" y="52" width="150" height="58" rx="3" fill="none" stroke="#454e59" stroke-width="3"/><g fill="#90a4ae"><rect x="74" y="62" width="14" height="3.4"/><rect x="74" y="70" width="14" height="3.4"/><rect x="74" y="78" width="14" height="3.4"/><rect x="74" y="86" width="14" height="3.4"/><rect x="74" y="94" width="14" height="3.4"/></g><g><rect x="98" y="82" width="11" height="22" fill="#2f6fb4"/><rect x="114" y="74" width="11" height="30" fill="#2f6fb4"/><rect x="130" y="66" width="11" height="38" fill="#2f6fb4"/><rect x="146" y="72" width="11" height="32" fill="#2f6fb4"/><rect x="162" y="62" width="11" height="42" fill="#2f6fb4"/><rect x="178" y="76" width="11" height="28" fill="#b9c9d9"/><rect x="194" y="82" width="11" height="22" fill="#b9c9d9"/></g><path d="M128 84l44-6" stroke="#37474f" stroke-width="2.6" stroke-linecap="round"/><circle cx="238" cy="46" r="10" fill="#ffccbc"/><path d="M230 40a10 9 0 0 1 18-2c1 5-2 7-5 7l-1-5-8 3z" fill="#5d4037"/><path d="M236 56l-14 20 6 4 10-14 2 44h9l3-40c6 2 10 8 12 14l6-2c-3-10-9-18-18-22l-4-6z" fill="#455a75"/><path d="M240 66l4 30" stroke="#eceff1" stroke-width="5"/><path d="M222 76l-38 8" stroke="#455a75" stroke-width="6" stroke-linecap="round"/><path d="M248 110v48" stroke="#37474f" stroke-width="8" stroke-linecap="round"/><path d="M262 108l4 50" stroke="#37474f" stroke-width="8" stroke-linecap="round"/></svg>' }
+];
+var obSlide = 0;
+var G_LOGO = '<svg width="22" height="22" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>';
+function showOnboard(){
+ $("appView").style.display = "none";
+ var ov = $("onboardView"); ov.style.display = "flex";
+ try{ if(localStorage.getItem(SEEN_KEY)) obSlide = 2; }catch(e){}
+ renderOnboard();
 }
-function showLogin(){
- $("appView").style.display = "none"; $("loginView").style.display = "flex";
- $("loginCompany").textContent = DB.settings.company || "TourBuzz BD";
- applyI18n();
+function renderOnboard(){
+ var s = OB_SLIDES[obSlide];
+ var h = '';
+ if(s.signin) h += '<button class="ob-help" id="obHelp">? Help</button>';
+ h += '<div class="ob-body"><div class="ob-illus">'+s.illus+'</div><p class="ob-title">'+s.title+'</p>';
+ if(s.signin){
+   h += '<p class="ob-sub">By using this app, you agree to our <a href="#" id="obTerms">Terms and Conditions</a> and <a href="#" id="obPrivacy">Privacy Policy</a></p>'
+     + '<div class="ob-signin-zone"><div class="ob-err" id="obErr"></div>'
+     + '<button class="g-btn" id="gBtn"><span class="g-ic">'+G_LOGO+'</span>Sign in with Google</button>'
+     + '<button id="obLang" style="color:#9aa3ab;font-weight:600;min-height:44px;">'+(lang==="bn"?"বাংলা / English":"English / বাংলা")+'</button></div>';
+ }
+ h += '</div><div class="ob-foot"><div class="ob-dots">'
+   + OB_SLIDES.map(function(_,i){ return '<span class="'+(i===obSlide?"on":"")+'"></span>'; }).join("")
+   + '</div>' + (s.signin ? '<span></span>' : '<button class="ob-next" id="obNext">Next</button>') + '</div>';
+ $("onboardView").innerHTML = h;
+ var nx = $("obNext"); if(nx) nx.onclick = function(){ obSlide = Math.min(OB_SLIDES.length-1, obSlide+1); try{ localStorage.setItem(SEEN_KEY,"1"); }catch(e){} renderOnboard(); };
+ var hb = $("obHelp"); if(hb) hb.onclick = function(){ toast(L("Google দিয়ে সাইন-ইন করুন — আপনার টেবিল ক্লাউডে সেভ থাকবে","Sign in with Google — your tables stay saved in the cloud")); };
+ var tt = $("obTerms"); if(tt) tt.onclick = function(e){ e.preventDefault(); showOnboard(); textSheet("Terms and Conditions", TERMS_TEXT); $("overlay").style.zIndex = 80; };
+ var pp = $("obPrivacy"); if(pp) pp.onclick = function(e){ e.preventDefault(); textSheet("User Privacy Policy", PRIVACY_TEXT); $("overlay").style.zIndex = 80; };
+ var lg = $("obLang"); if(lg) lg.onclick = function(){ lang = lang==="bn"?"en":"bn"; renderOnboard(); };
+ var gb = $("gBtn"); if(gb) gb.onclick = googleSignIn;
+}
+function obError(msg){ var e = $("obErr"); if(e){ e.textContent = msg; e.style.display = "block"; } else toast(msg); }
+function ensureFbApp(){
+ if(!window.firebase) return false;
+ try{ if(!firebase.apps.length) firebase.initializeApp(FB_CONFIG); return true; }catch(e){ return false; }
+}
+function afterGoogle(gu, silent){
+ if(!gu || !gu.email){ obError(L("Google সাইন-ইন হয়নি — আবার চেষ্টা করুন","Google sign-in failed — try again")); return; }
+ var email = gu.email.toLowerCase();
+ var u = null;
+ for(var i=0;i<DB.users.length;i++) if(DB.users[i].email===email) u = DB.users[i];
+ if(!u){
+   u = { id:uid(), name:gu.displayName || email.split("@")[0], email:email, role: DB.users.length===0 ? "Owner" : "Staff", active:true, photo:gu.photoURL || "" };
+   DB.users.push(u);
+ } else {
+   if(gu.displayName) u.name = gu.displayName;
+   if(gu.photoURL) u.photo = gu.photoURL;
+ }
+ if(!u.active){ try{ firebase.auth().signOut(); }catch(e){} obError(t("inactive")); return; }
+ session = { email:email }; try{ localStorage.setItem(SES_KEY, JSON.stringify(session)); }catch(e){}
+ saveDB(true);
+ showApp(); startSync();
+ if(!silent){ toast(L("স্বাগতম, ","Welcome, ") + u.name + " ✓"); syncToast(); }
+}
+function googleSignIn(){
+ if(!ensureFbApp()){ obError(L("ইন্টারনেট সংযোগ লাগবে — Firebase লোড হয়নি","Internet needed — Firebase did not load")); return; }
+ var provider = new firebase.auth.GoogleAuthProvider();
+ provider.setCustomParameters({ prompt:"select_account" });
+ firebase.auth().signInWithPopup(provider).then(function(res){ afterGoogle(res.user, false); }).catch(function(err){
+   if(err && (err.code==="auth/popup-blocked" || err.code==="auth/popup-closed-by-user" || err.code==="auth/cancelled-popup-request")){
+     firebase.auth().signInWithRedirect(provider).catch(function(e2){ obError((e2 && e2.message) || "Sign-in failed"); });
+   } else {
+     obError((err && err.message) || L("সাইন-ইন ব্যর্থ হয়েছে","Sign-in failed"));
+   }
+ });
+}
+function doLogout(){
+ session = null; try{ localStorage.removeItem(SES_KEY); }catch(e){}
+ if(ensureFbApp()){ try{ firebase.auth().signOut(); }catch(e){} }
+ closeSheet(); closeDrawer(); obSlide = 2; showOnboard();
 }
 function showApp(){
- $("loginView").style.display = "none"; $("appView").style.display = "flex";
- view = {name:"home"}; render();
+ $("onboardView").style.display = "none"; $("appView").style.display = "flex";
+ view = {name:"home"}; setOnlineInd(); render();
 }
-$("loginForm").addEventListener("submit", function(e){
- e.preventDefault();
- var mb = $("liMobile").value.trim(), pw = $("liPass").value;
- var u = DB.users.find(function(x){ return x.mobile===mb && x.password===pw; });
- var err = $("loginErr");
- if(!u){ err.textContent = t("wrongLogin"); err.style.display="block"; return; }
- if(!u.active){ err.textContent = t("inactive"); err.style.display="block"; return; }
- err.style.display = "none";
- session = { uid:u.id }; localStorage.setItem(SES_KEY, JSON.stringify(session));
- showApp(); startSync(u);
- toast(L("স্বাগতম, ","Welcome, ") + u.name + " ✓");
-});
-function toggleLang(){ lang = lang==="bn" ? "en" : "bn"; if(me()) render(); else applyI18n(); }
-$("langBtnLogin").addEventListener("click", function(e){ e.preventDefault(); toggleLang(); });
-$("fabBtn").addEventListener("click", function(){ if(view.name==="home"){ newTplQuery=""; view={name:"new"}; render(); window.scrollTo(0,0); } });
-document.addEventListener("online", function(){ setSync(navigator.onLine); });
-document.addEventListener("offline", function(){ setSync(false); });
-function setSync(on){ var d = $("syncDot"); if(d) d.textContent = on ? L("● অনলাইন — ক্লাউড সিঙ্ক চালু","● Online — cloud sync on") : L("● অফলাইন — এই ডিভাইসে সেভ হচ্ছে","● Offline — saving on this device"); }
+function toggleLang(){ lang = lang==="bn" ? "en" : "bn"; if(me()) render(); else renderOnboard(); }
+document.addEventListener("online", function(){ setOnlineInd(); });
+document.addEventListener("offline", function(){ setOnlineInd(); });
 
 /* ---------------- Firebase cloud sync ---------------- */
 var fbReady = false, fbPushT = null, applyingRemote = false;
-function fbEmail(u){ return u.mobile + "@tmc-sync.local"; }
-function fbPass(u){ return "TN-" + u.password + "-sync9"; }
 function schedulePush(){
  if(!fbReady || applyingRemote) return;
  clearTimeout(fbPushT);
@@ -1416,35 +1834,33 @@ function pushToCloud(){
  if(!fbReady || !window._fbDb) return;
  window._fbDb.collection("tablenotes").doc("main").set(cloudPayload()).catch(function(){});
 }
-function startSync(u){
- if(fbReady || !window.firebase) return;
+function startSync(){
+ if(fbReady || !ensureFbApp()) return;
  try{
-   if(!firebase.apps.length) firebase.initializeApp(FB_CONFIG);
    window._fbAuth = firebase.auth(); window._fbDb = firebase.firestore();
-   var em = fbEmail(u), pw = fbPass(u);
-   var proceed = function(){
-     fbReady = true;
-     window._fbDb.collection("tablenotes").doc("main").onSnapshot(function(snap){
-       if(!snap.exists){ pushToCloud(); return; }
-       var remote = snap.data();
-       if(remote && remote.updatedAt && remote.updatedAt > (DB.updatedAt||0)){
-         applyingRemote = true; DB = remote; migrateDB(); try{ localStorage.setItem(LS_KEY, JSON.stringify(DB)); }catch(e){}
-         applyingRemote = false;
-         if(me()) render(); else showLogin();
-       }
-     }, function(){});
-     schedulePush();
-   };
-   window._fbAuth.signInWithEmailAndPassword(em, pw).then(proceed).catch(function(){
-     window._fbAuth.createUserWithEmailAndPassword(em, pw).then(proceed).catch(function(){ /* offline/local-only mode */ });
+   var unsub = window._fbAuth.onAuthStateChanged(function(gu){
+     if(gu && !session){ afterGoogle(gu, true); }
+     if(gu && session){
+       fbReady = true;
+       window._fbDb.collection("tablenotes").doc("main").onSnapshot(function(snap){
+         if(!snap.exists){ pushToCloud(); return; }
+         var remote = snap.data();
+         if(remote && remote.updatedAt && remote.updatedAt > (DB.updatedAt||0)){
+           applyingRemote = true; DB = remote; migrateDB(); try{ localStorage.setItem(LS_KEY, JSON.stringify(DB)); }catch(e){}
+           applyingRemote = false;
+           if(me()) render();
+         }
+       }, function(){});
+       schedulePush();
+     }
    });
+   setTimeout(function(){ if(typeof unsub==="function" && !firebase.auth().currentUser){ /* offline/local session only */ } }, 4000);
  }catch(e){ /* local-only mode */ }
 }
 
 /* ---------------- Init ---------------- */
 loadDB();
-$("loginCompany").textContent = DB.settings.company || "TourBuzz BD";
-if(me() && me().active){ showApp(); startSync(me()); } else { session=null; showLogin(); }
+if(me() && me().active){ showApp(); startSync(); } else { session=null; showOnboard(); startSync(); }
 </script>
 </body>
 </html>
